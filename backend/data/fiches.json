@@ -1,0 +1,82 @@
+[
+  {
+    "id": "facade-respirante",
+    "titre": "La façade qui respire",
+    "annee": 2041,
+    "promesse": "Cette façade réduit la température de 8 °C dans toutes les classes.",
+    "affirmations": [
+      {
+        "id": "facade-respirante-8c",
+        "texte": "Cette façade réduit la température de 8 °C dans toutes les classes.",
+        "preuve_attendue": [
+          "Des salles de classe comparables (orientation, surface, occupation, étage) mesurées avec et sans cette façade, sur la même période.",
+          "Le protocole de mesure : capteurs, emplacement dans la salle, fréquence, durée, conditions météorologiques.",
+          "Le nombre de classes mesurées et l'écart observé dans chacune, pas seulement une moyenne.",
+          "Un rapport ou une publication identifiable qui présente ces mesures et permet de les refaire."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "wikipedia-passive-cooling-night-flushing",
+        "affirmation_id": "facade-respirante-8c",
+        "type": "context",
+        "titre": "Passive cooling — section « Night flushing »",
+        "editeur": "Wikipédia (contributeurs), texte sous licence CC BY-SA 4.0",
+        "url": "https://en.wikipedia.org/wiki/Passive_cooling",
+        "date_publication": null,
+        "langue": "en",
+        "extraits": [
+          "To execute night flushing, one typically keeps the building envelope closed during the day.",
+          "At night, when the outside air is cooler, the envelope is opened,"
+        ],
+        "etablit": "Le principe de la ventilation nocturne : le bâtiment reste fermé le jour, puis il est ouvert la nuit, quand l'air extérieur est plus frais, pour évacuer la chaleur stockée dans sa masse.",
+        "n_etablit_pas": "Aucune mesure : la source ne dit rien de cette façade, ni d'une baisse de 8 °C, ni de salles de classe.",
+        "directe": false,
+        "methode": null,
+        "portee": null,
+        "consulte_le": "2026-12-02"
+      },
+      {
+        "id": "doe-natural-ventilation-and-cooling",
+        "affirmation_id": "facade-respirante-8c",
+        "type": "context",
+        "titre": "Natural Ventilation and Cooling",
+        "editeur": "U.S. Department of Energy — Building Science Education",
+        "url": "https://bsesc.energy.gov/energy-basics/natural-ventilation-and-cooling",
+        "date_publication": null,
+        "langue": "en",
+        "extraits": [
+          "uses night-time air to cool a home and all of its thermal mass.",
+          "Often this will keep a home cool through much of the next day."
+        ],
+        "etablit": "Que l'air de la nuit peut refroidir un bâtiment et sa masse thermique, avec un effet qui peut se prolonger une partie de la journée suivante.",
+        "n_etablit_pas": "La page parle d'un logement et ne donne aucun chiffre : rien sur des salles de classe, rien sur l'ampleur de la baisse, rien sur cette façade.",
+        "directe": false,
+        "methode": null,
+        "portee": null,
+        "consulte_le": "2026-12-02"
+      },
+      {
+        "id": "breesch-2018-ventilative-cooling-school",
+        "affirmation_id": "facade-respirante-8c",
+        "type": "insufficient",
+        "titre": "Ventilative Cooling in a School Building: Evaluation of the Measured Performances",
+        "editeur": "Hilde Breesch, Bart Merema, Alexis Versele — Fluids 3(4), 68, MDPI (doi:10.3390/fluids3040068)",
+        "url": "https://www.mdpi.com/2311-5521/3/4/68",
+        "date_publication": "2018-09-23",
+        "langue": "en",
+        "extraits": [
+          "The building is cooled by natural night ventilation and indirect evaporative cooling (IEC).",
+          "The results show that good thermal summer comfort was measured except during heat waves and/or periods with high occupancy."
+        ],
+        "etablit": "De vraies mesures, dans un bâtiment d'enseignement belge refroidi notamment par ventilation nocturne : le confort d'été y est jugé bon, sauf pendant les canicules ou en forte occupation.",
+        "n_etablit_pas": "Ce n'est pas cette façade, et l'étude ne compare pas des classes avec et sans façade : elle ne mesure aucune baisse de 8 °C. Elle rappelle même une limite (canicules, forte occupation).",
+        "directe": false,
+        "methode": null,
+        "portee": null,
+        "consulte_le": "2026-12-02"
+      }
+    ]
+  }
+]
