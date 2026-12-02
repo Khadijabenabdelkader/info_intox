@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { AnimatePresence, m } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { revele } from "../../../styles";
 
 interface Props {
@@ -7,24 +9,55 @@ interface Props {
   code: string;
   titre: ReactNode;
   chapo?: ReactNode;
+  /** Le visiteur peut réduire puis développer le détail du chapitre. */
+  repliable?: boolean;
   children: ReactNode;
 }
 
 /** Un chapitre du rapport : numéro d'archive, code de laboratoire, titre éditorial. */
-export default function Chapitre({ id, numero, code, titre, chapo, children }: Props) {
+export default function Chapitre({ id, numero, code, titre, chapo, repliable = false, children }: Props) {
+  const [ouvert, setOuvert] = useState(true);
   return (
     <section id={id} className="scroll-mt-28 pt-[14vh] first:pt-0" aria-labelledby={`${id}-titre`}>
       <header className={`grid gap-x-6 gap-y-4 border-t border-os pt-5 lg:grid-cols-12 ${revele}`} data-reveal>
-        <p className="flex items-baseline gap-3 font-mono text-etiquette tracking-etiquette uppercase lg:col-span-3">
-          <span className="text-laiton-clair">{numero}</span>
-          <span className="text-os-3">{code}</span>
-        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-3 lg:col-span-3 lg:flex-col lg:justify-start">
+          <p className="flex items-baseline gap-3 font-mono text-etiquette tracking-etiquette uppercase">
+            <span className="text-laiton-clair">{numero}</span>
+            <span className="text-os-3">{code}</span>
+          </p>
+          {repliable && (
+            <button
+              type="button"
+              onClick={() => setOuvert((o) => !o)}
+              aria-expanded={ouvert}
+              aria-controls={`${id}-contenu`}
+              className="group inline-flex cursor-pointer items-center gap-1.5 font-mono text-micro tracking-catalogue text-os-3 uppercase transition-colors hover:text-cyan-pale"
+            >
+              <ChevronDown size={13} className={`transition-transform duration-500 ease-doux ${ouvert ? "rotate-180" : ""}`} aria-hidden="true" />
+              {ouvert ? "Réduire le détail" : "Développer le détail"}
+            </button>
+          )}
+        </div>
         <h2 id={`${id}-titre`} className="font-serif text-aile lg:col-span-9">
           {titre}
         </h2>
         {chapo && <p className="max-w-xl text-os-2 lg:col-span-6 lg:col-start-4">{chapo}</p>}
       </header>
-      <div className="mt-12">{children}</div>
+      <AnimatePresence initial={false}>
+        {ouvert && (
+          <m.div
+            id={`${id}-contenu`}
+            key="contenu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pt-12">{children}</div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

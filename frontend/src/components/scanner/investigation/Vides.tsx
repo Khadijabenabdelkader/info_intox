@@ -53,7 +53,8 @@ export default function Vides({ r }: { r: AnalyzeResponse }) {
     <Chapitre
       id="dossier-vides"
       numero="05"
-      code="Missing Evidence"
+      repliable
+      code="Preuves manquantes"
       titre={
         <>
           Les vides du <em className="text-laiton-clair">dossier</em>

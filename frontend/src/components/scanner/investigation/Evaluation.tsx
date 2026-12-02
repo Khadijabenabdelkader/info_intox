@@ -1,10 +1,36 @@
-import { BookMarked, Crosshair, FlaskConical } from "lucide-react";
+import { m } from "framer-motion";
+import { BookMarked, Crosshair, FlaskConical, Info } from "lucide-react";
 import { useState } from "react";
 import type { Affirmation, AnalyzeResponse, CleCritere } from "../../../types";
 import Chapitre, { SelecteurPieces } from "./Chapitre";
 import { numeroAff, phraseCriteres } from "./derive";
 
 const ICONES = { source: BookMarked, methode: FlaskConical, portee: Crosshair } as const;
+
+/** Ce que chaque critère demande, expliqué au visiteur (infobulles). */
+const DEFINITIONS: Record<CleCritere, string> = {
+  source: "Le texte nomme-t-il qui a établi le résultat — une étude, un organisme, une publication ? Sans origine identifiable, impossible de remonter à la mesure.",
+  methode: "Le texte dit-il comment le résultat a été obtenu — instrument, protocole, durée, comparaison ? Sans méthode, impossible de refaire la mesure.",
+  portee: "Le texte délimite-t-il où, quand et sur combien de cas le résultat vaut ? « Toutes les classes » généralise ; « 12 classes exposées au sud » délimite.",
+};
+
+/** Infobulle accessible : au survol comme au focus clavier. */
+function Infobulle({ id, texte }: { id: string; texte: string }) {
+  return (
+    <span className="group/info relative inline-flex">
+      <button type="button" aria-describedby={id} aria-label="Ce que demande ce critère" className="cursor-help text-os-3 transition-colors hover:text-cyan-pale focus-visible:text-cyan-pale">
+        <Info size={14} aria-hidden="true" />
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-72 -translate-x-1/2 translate-y-1 border border-cyan/50 bg-onyx/95 p-3 font-sans text-[0.82rem]/snug tracking-normal text-os-2 normal-case opacity-0 shadow-[0_0_30px_rgb(95_227_255/0.2)] backdrop-blur-md transition-[opacity,translate] duration-300 group-focus-within/info:translate-y-0 group-focus-within/info:opacity-100 group-hover/info:translate-y-0 group-hover/info:opacity-100"
+      >
+        {texte}
+      </span>
+    </span>
+  );
+}
 
 // Triangle de documentation : un axe par critère.
 const CX = 170;
@@ -33,7 +59,8 @@ export default function Evaluation({ r, a, onChoisir }: Props) {
     <Chapitre
       id="dossier-evaluation"
       numero="04"
-      code="Scientific Evaluation"
+      repliable
+      code="Évaluation scientifique"
       titre={
         <>
           Évaluation <em className="text-laiton-clair">documentaire</em>
@@ -106,7 +133,14 @@ export default function Evaluation({ r, a, onChoisir }: Props) {
               <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Le calcul, sans boîte noire</p>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2 font-serif text-[clamp(2rem,4vw,3.4rem)]/none tabular-nums">
                 {a.evaluation.criteres.map((c, i) => (
-                  <span key={c.cle} className="inline-flex items-baseline gap-3">
+                  <m.span
+                    key={c.cle}
+                    className="inline-flex items-baseline gap-3"
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + i * 0.25, duration: 0.5 }}
+                  >
                     <span
                       onMouseEnter={() => setSurvol(c.cle)}
                       onMouseLeave={() => setSurvol(null)}
@@ -118,24 +152,33 @@ export default function Evaluation({ r, a, onChoisir }: Props) {
                       </span>
                     </span>
                     {i < a.evaluation.criteres.length - 1 && <span className="text-os-3">+</span>}
-                  </span>
+                  </m.span>
                 ))}
                 <span className="text-os-3">=</span>
-                <span>
+                <m.span
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 1, duration: 0.6 }}
+                >
                   {a.evaluation.score}
                   <span className="text-os-3">/{a.evaluation.total}</span>
-                </span>
+                </m.span>
               </p>
               <p className="mt-10 max-w-xl font-serif text-[1.4rem]/[1.35] text-os-2">
                 L’affirmation {numeroAff(a)} {phraseCriteres(a)}.
               </p>
 
               <ol className="mt-10">
-                {a.evaluation.criteres.map((c) => {
+                {a.evaluation.criteres.map((c, i) => {
                   const Icone = ICONES[c.cle];
                   return (
-                    <li
+                    <m.li
                       key={c.cle}
+                      initial={{ opacity: 0, x: -16 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: "-10%" }}
+                      transition={{ delay: i * 0.18, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
                       onMouseEnter={() => setSurvol(c.cle)}
                       onMouseLeave={() => setSurvol(null)}
                       className={`grid grid-cols-[2.5rem_1fr] gap-x-4 border-t py-5 transition-colors duration-300 ${
@@ -152,7 +195,10 @@ export default function Evaluation({ r, a, onChoisir }: Props) {
                       </span>
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-                          <span className="font-serif text-[1.45rem]/tight">{c.libelle}</span>
+                          <span className="inline-flex items-center gap-2">
+                            <span className="font-serif text-[1.45rem]/tight">{c.libelle}</span>
+                            <Infobulle id={`def-${a.id}-${c.cle}`} texte={DEFINITIONS[c.cle]} />
+                          </span>
                           <span
                             className={`font-mono text-micro tracking-catalogue uppercase ${
                               c.documente ? "text-laiton-clair" : c.non_verifie ? "text-os-3" : "text-vermillon"
@@ -167,7 +213,7 @@ export default function Evaluation({ r, a, onChoisir }: Props) {
                         )}
                         <p className="mt-2 text-[0.92rem]/relaxed text-os-2">{c.explication}</p>
                       </div>
-                    </li>
+                    </m.li>
                   );
                 })}
               </ol>

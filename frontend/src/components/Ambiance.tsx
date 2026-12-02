@@ -39,7 +39,8 @@ export default function Ambiance() {
           }
         }
         const a = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.0012 + g.o));
-        ctx.fillStyle = `rgba(232, 205, 150, ${a.toFixed(3)})`;
+        // Poussière mêlée : or métallique et lumière cyan.
+        ctx.fillStyle = g.o > Math.PI ? `rgba(95, 227, 255, ${(a * 0.9).toFixed(3)})` : `rgba(241, 208, 140, ${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(g.x * w, g.y * h, g.r * dpr, 0, Math.PI * 2);
         ctx.fill();
@@ -91,12 +92,12 @@ export default function Ambiance() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       {/* Faisceaux de lumière tombant des puits du plafond */}
-      <div className="absolute inset-x-[-20%] inset-y-[-10%] animate-balancement bg-[linear-gradient(104deg,transparent_32%,rgb(232_205_150/0.055)_39%,transparent_47%),linear-gradient(97deg,transparent_58%,rgb(232_205_150/0.035)_63%,transparent_69%)] mask-[linear-gradient(to_bottom,#000_10%,transparent_85%)]" />
+      <div className="absolute inset-x-[-20%] inset-y-[-10%] animate-balancement bg-[linear-gradient(104deg,transparent_32%,rgb(95_227_255/0.05)_39%,transparent_47%),linear-gradient(97deg,transparent_58%,rgb(241_208_140/0.03)_63%,transparent_69%)] mask-[linear-gradient(to_bottom,#000_10%,transparent_85%)]" />
       <canvas ref={toile} className="absolute inset-0 size-full" />
       {/* Lumière qui suit le visiteur ; le JS ajoute .is-active au premier mouvement */}
       <div
         ref={lumiere}
-        className="absolute inset-0 bg-[radial-gradient(560px_circle_at_var(--mx,50%)_var(--my,50%),rgb(201_166_107/0.085),transparent_65%)] opacity-0 transition-opacity duration-1200 [&.is-active]:opacity-100"
+        className="absolute inset-0 bg-[radial-gradient(560px_circle_at_var(--mx,50%)_var(--my,50%),rgb(214_173_95/0.085),transparent_65%)] opacity-0 transition-opacity duration-1200 [&.is-active]:opacity-100"
       />
     </div>
   );

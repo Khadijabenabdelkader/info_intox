@@ -233,7 +233,7 @@ export function verdictDe(r: AnalyzeResponse): Verdict {
     const a = r.affirmations.find((x) => x.id === p.affirmation_id);
     if (!a) continue;
     affirmer.push(
-      `D’après le dossier de sources du musée (Evidence Map), l’affirmation ${numeroAff(a)} est classée « ${p.statut_libelle} » (${p.libelle}).`,
+      `D’après le dossier de sources du musée (Carte des preuves), l’affirmation ${numeroAff(a)} est classée « ${p.statut_libelle} » (${p.libelle}).`,
     );
     if (p.statut === "non_verifiee")
       nePasAffirmer.push(

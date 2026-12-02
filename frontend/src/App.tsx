@@ -10,6 +10,8 @@ import Perdu from "./pages/Perdu";
 import Salle from "./pages/Salle";
 import Scanner from "./pages/Scanner";
 import EvidenceMap from "./pages/EvidenceMap";
+import Musee from "./pages/Musee";
+import Challenge from "./pages/Challenge";
 
 const CLE_ENTREE = "tv2046-entree";
 
@@ -47,7 +49,9 @@ export default function App() {
       <Entete />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/musee" element={<Musee />} />
         <Route path="/scanner" element={<Scanner />} />
+        <Route path="/challenge" element={<Challenge />} />
         <Route path="/preuves" element={<EvidenceMap />} />
         <Route path="/preuves/:id" element={<EvidenceMap />} />
         <Route path="/salle/:id" element={<Salle />} />

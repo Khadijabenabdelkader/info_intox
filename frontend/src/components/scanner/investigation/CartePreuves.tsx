@@ -82,10 +82,11 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
     <Chapitre
       id="dossier-preuves"
       numero="03"
-      code="Evidence Analysis"
+      repliable
+      code="Analyse des preuves"
       titre={
         <>
-          Carte des <em className="text-laiton-clair">preuves</em>
+          Les preuves <em className="text-laiton-clair">du texte</em>
         </>
       }
       chapo="Tout ce que le texte apporte — ou refuse — à l’affirmation, classé par relation. Les preuves proviennent uniquement du texte soumis : aucune source extérieure n’a été consultée."
@@ -121,7 +122,7 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
               </svg>
 
               {/* Noyau : l'affirmation */}
-              <div className="absolute top-1/2 left-1/2 grid size-36 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-os bg-onyx text-center shadow-[0_0_60px_rgb(201_166_107/0.15)]">
+              <div className="absolute top-1/2 left-1/2 grid size-36 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-os bg-onyx text-center shadow-[0_0_60px_rgb(214_173_95/0.15)]">
                 <div>
                   <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Affirmation</p>
                   <p className="font-serif text-[2.6rem]/none">A{numeroAff(a)}</p>

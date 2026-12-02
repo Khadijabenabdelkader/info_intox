@@ -1,3 +1,4 @@
+import { m } from "framer-motion";
 import { LoaderCircle, ScanSearch, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -7,6 +8,7 @@ import { analyserTexte, ErreurAnalyse, LIMITES, valider } from "../services/anal
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
 import { surtitre, surtitreBase } from "../styles";
 import type { AnalyzeResponse, Fiche } from "../types";
+import { NOMS, titrePage } from "../textes";
 
 type Etat =
   | { t: "repos" }
@@ -14,45 +16,52 @@ type Etat =
   | { t: "ok"; rapport: AnalyzeResponse }
   | { t: "erreur"; message: string };
 
-const ETAPES = [
-  "Lecture du texte…",
-  "Extraction des affirmations…",
-  "Recherche des sources, méthodes et portées…",
-  "Vérification mot pour mot des extraits…",
-  "Calcul de la documentation…",
-];
-
-/** Pendant l'analyse : le journal du laboratoire, étape par étape. */
-function EnqueteEnCours({ etape }: { etape: number }) {
+/**
+ * Pendant l'analyse : ce qui se passe réellement, sans simulation. La requête est partie
+ * (vrai), le serveur travaille (durée réellement mesurée), la vérification des extraits
+ * et le calcul arrivent avec la réponse. Aucun résultat n'est montré avant elle.
+ */
+function EnqueteEnCours({ ecoule, longueur }: { ecoule: number; longueur: number }) {
+  const etapes = [
+    { nom: "Texte transmis au laboratoire", etat: `${longueur} caractères envoyés`, fait: true },
+    { nom: "Analyse par le moteur d’intelligence artificielle", etat: `en cours · ${ecoule.toFixed(1)} s`, fait: false, actif: true },
+    { nom: "Vérification mot pour mot des extraits et calcul du niveau de preuve", etat: "livrés avec la réponse du serveur", fait: false },
+  ];
   return (
-    <section className="mt-[14vh] border-t border-os pt-5" aria-label="Investigation en cours" aria-busy="true">
+    <section className="mt-[14vh] border-t border-os pt-5" aria-label="Enquête en cours" aria-busy="true">
       <p className="flex items-baseline gap-3 font-mono text-etiquette tracking-etiquette uppercase">
         <span className="text-laiton-clair">00</span>
-        <span className="text-os-3">Investigation in progress</span>
+        <span className="text-os-3">Enquête en cours</span>
       </p>
       <p className="mt-4 font-serif text-aile text-os-2">
         Le dossier <em className="text-laiton-clair">s’ouvre</em>…
       </p>
-      <ol className="mt-10 grid max-w-2xl gap-0">
-        {ETAPES.map((e, i) => (
+      <ol className="mt-10 grid max-w-3xl gap-0">
+        {etapes.map((e, i) => (
           <li
-            key={e}
-            className={`grid grid-cols-[3rem_1fr_auto] items-baseline border-t border-trait py-3 font-mono text-xs tracking-widest uppercase transition-colors duration-500 ${
-              i < etape ? "text-os-2" : i === etape ? "text-laiton-clair" : "text-os-3/50"
+            key={e.nom}
+            className={`grid grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 border-t border-trait py-3 font-mono text-xs tracking-widest uppercase ${
+              e.fait ? "text-os-2" : e.actif ? "text-cyan-pale" : "text-os-3/60"
             }`}
           >
             <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-            <span>{e.replace("…", "")}</span>
-            <span aria-hidden="true">{i < etape ? "✓" : i === etape ? <span className="animate-clignote">▮</span> : ""}</span>
+            <span>{e.nom}</span>
+            <span className="normal-case tracking-normal tabular-nums" aria-hidden={e.actif ? undefined : true}>
+              {e.fait ? "✓ " : e.actif ? <span className="mr-1 inline-block size-2 animate-pulse rounded-full bg-cyan align-middle" /> : ""}
+              {e.etat}
+            </span>
           </li>
         ))}
       </ol>
+      <p className="mt-6 max-w-2xl text-[0.85rem] text-os-3 italic">
+        Rien n’est simulé : le rapport apparaîtra dès que le serveur aura répondu.
+      </p>
     </section>
   );
 }
 
 const champ =
-  "w-full rounded-none border bg-onyx-2/70 px-4 py-3 text-os transition-[border-color,background-color] duration-300 placeholder:text-os-3 placeholder:italic focus:bg-onyx-3/85 focus:outline-none disabled:opacity-60";
+  "w-full rounded-none border bg-onyx-2/70 px-4 py-3 text-os transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-os-3 placeholder:italic focus:bg-onyx-3/85 focus:shadow-[0_0_0_1px_rgb(95_227_255/0.35),0_0_36px_rgb(95_227_255/0.18)] focus:outline-none disabled:opacity-60";
 
 export default function Scanner() {
   const [params] = useSearchParams();
@@ -62,7 +71,8 @@ export default function Scanner() {
   const [fiches, setFiches] = useState<Fiche[]>([]);
   const [soumis, setSoumis] = useState(false);
   const [etat, setEtat] = useState<Etat>({ t: "repos" });
-  const [etape, setEtape] = useState(0);
+  const [depart, setDepart] = useState(0);
+  const [maintenant, setMaintenant] = useState(0);
   const zone = useRef<HTMLTextAreaElement>(null);
   const requete = useRef<AbortController | null>(null);
 
@@ -71,7 +81,7 @@ export default function Scanner() {
 
   // Promesse préremplie depuis une fiche : /scanner?fiche=<id>
   useEffect(() => {
-    document.title = "Truth Scanner — TIME VAULT 2046";
+    document.title = titrePage(NOMS.analyseur);
     api.fiches().then(setFiches).catch(() => {});
     const id = params.get("fiche");
     if (id)
@@ -86,12 +96,13 @@ export default function Scanner() {
     return () => requete.current?.abort();
   }, [params]);
 
-  // Messages d'étape pendant l'analyse
+  // Durée réelle de l'analyse en cours (aucune étape simulée).
   useEffect(() => {
     if (!enCours) return;
-    const t = window.setInterval(() => setEtape((e) => Math.min(e + 1, ETAPES.length - 1)), 1400);
+    const t = window.setInterval(() => setMaintenant(Date.now()), 200);
     return () => window.clearInterval(t);
   }, [enCours]);
+  const ecoule = Math.max(0, (maintenant - depart) / 1000);
 
   // Le rapport entre en scène : on y descend.
   useEffect(() => {
@@ -116,7 +127,8 @@ export default function Scanner() {
     requete.current?.abort();
     const ctrl = new AbortController();
     requete.current = ctrl;
-    setEtape(0);
+    setDepart(Date.now());
+    setMaintenant(Date.now());
     setEtat({ t: "analyse" });
     analyserTexte({ titre, texte, fiche_id: ficheId }, ctrl.signal)
       .then((rapport) => setEtat({ t: "ok", rapport }))
@@ -144,7 +156,7 @@ export default function Scanner() {
         <div className="lg:col-span-8">
           <p className={surtitre}>Laboratoire · Niveau −2</p>
           <h1 className="mt-4 font-serif text-salle">
-            Truth <em className="text-laiton-clair">Scanner</em>
+            Analyseur <em className="text-laiton-clair">de vérité</em>
           </h1>
         </div>
         <p className="self-end text-os-2 lg:col-span-4">
@@ -196,7 +208,7 @@ export default function Scanner() {
                 placeholder="Ex. : Article sur les façades bioclimatiques"
                 aria-invalid={!!erreurs.titre}
                 aria-describedby={erreurs.titre ? "erreur-titre" : undefined}
-                className={`${champ} mt-2 font-serif text-[1.3rem] ${erreurs.titre ? "border-vermillon" : "border-trait focus:border-laiton"}`}
+                className={`${champ} mt-2 font-serif text-[1.3rem] ${erreurs.titre ? "border-vermillon" : "border-trait focus:border-cyan"}`}
               />
               {erreurs.titre && (
                 <p id="erreur-titre" className="mt-2 text-[0.85rem] text-vermillon">
@@ -235,13 +247,13 @@ export default function Scanner() {
                   aria-invalid={!!erreurs.texte}
                   aria-describedby={erreurs.texte ? "erreur-texte" : "aide-texte"}
                   className={`${champ} min-h-40 resize-y text-base/[1.65] ${
-                    erreurs.texte ? "border-vermillon" : "border-trait focus:border-laiton"
+                    erreurs.texte ? "border-vermillon" : "border-trait focus:border-cyan"
                   }`}
                 />
                 {/* Faisceau de lecture pendant l'analyse */}
                 {enCours && (
                   <span
-                    className="pointer-events-none absolute inset-x-0 h-16 animate-balayage bg-[linear-gradient(to_bottom,transparent,rgb(232_205_150/0.12),transparent)] after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-laiton-clair after:shadow-[0_0_12px_rgb(232_205_150/0.8)]"
+                    className="pointer-events-none absolute inset-x-0 h-16 animate-balayage bg-[linear-gradient(to_bottom,transparent,rgb(95_227_255/0.14),transparent)] after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-cyan after:shadow-[0_0_14px_rgb(95_227_255/0.9)]"
                     aria-hidden="true"
                   />
                 )}
@@ -275,19 +287,21 @@ export default function Scanner() {
 
             <div className="flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="min-h-5 font-mono text-etiquette tracking-[0.1em] text-laiton-clair" aria-live="polite">
-                {enCours ? ETAPES[etape] : ""}
+                {enCours ? `Analyse en cours · ${ecoule.toFixed(1)} s` : ""}
               </p>
-              <button
+              <m.button
                 type="submit"
-                className="group inline-flex cursor-pointer items-center justify-center gap-3 bg-os px-7 py-4 font-mono text-[0.75rem] font-medium tracking-etiquette text-onyx uppercase transition-[background-color,translate] duration-350 ease-doux enabled:hover:-translate-y-0.5 enabled:hover:bg-laiton-clair disabled:cursor-wait"
+                whileTap={{ scale: 0.97 }}
+                className="group relative inline-flex cursor-pointer items-center justify-center gap-3 bg-os px-7 py-4 font-mono text-[0.75rem] font-medium tracking-etiquette text-onyx uppercase transition-[background-color,translate] duration-350 ease-doux enabled:hover:-translate-y-0.5 enabled:hover:bg-laiton-clair disabled:cursor-wait"
               >
                 {enCours ? (
                   <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <ScanSearch size={16} className="transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
                 )}
-                {enCours ? "Analyse en cours" : "Analyze"}
-              </button>
+                {enCours ? "Analyse en cours" : "Analyser"}
+                {enCours && <span className="pointer-events-none absolute -inset-1 animate-ping border border-cyan/60" aria-hidden="true" />}
+              </m.button>
             </div>
           </fieldset>
 
@@ -326,7 +340,7 @@ export default function Scanner() {
         </aside>
       </div>
 
-      {enCours && <EnqueteEnCours etape={etape} />}
+      {enCours && <EnqueteEnCours ecoule={ecoule} longueur={texte.trim().length} />}
       {etat.t === "ok" && <Investigation key={etat.rapport.duree_ms + etat.rapport.texte} rapport={etat.rapport} onNouvelle={nouvelle} />}
     </main>
   );

@@ -30,11 +30,11 @@ function Feuillet({ s, actif, onChoisir }: { s: Source; actif: boolean; onChoisi
         }`}
       >
         <p className={`font-mono text-micro tracking-catalogue uppercase ${t.texte}`}>
-          {t.nom} <span className="text-os-3">· {t.code}</span>
+          {t.nom}
         </p>
         <h4 className="mt-3 font-serif text-[1.3rem]/[1.15] text-balance">{s.titre}</h4>
         <p className="mt-2 font-mono text-[0.68rem] tracking-widest text-os-3">{s.editeur}</p>
-        <blockquote className="mt-4 border-l border-laiton/50 pl-3 font-serif text-[1.02rem]/snug text-os-2 italic">
+        <blockquote lang={s.langue} className="mt-4 border-l border-laiton/50 pl-3 font-serif text-[1.02rem]/snug text-os-2 italic">
           « {s.extraits[0]} »
         </blockquote>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -73,7 +73,7 @@ export default function SpectrePreuves({ carte, choisie, onChoisir }: Props) {
       {/* L'axe : de l'explication à la mesure */}
       <div className="hidden items-center gap-4 font-mono text-micro tracking-catalogue text-os-3 uppercase lg:flex">
         <span>Loin du résultat</span>
-        <span className="h-px flex-1 bg-[linear-gradient(to_right,rgb(236_230_216/0.12),var(--color-laiton-clair))]" aria-hidden="true" />
+        <span className="h-px flex-1 bg-[linear-gradient(to_right,rgb(231_237_246/0.12),var(--color-laiton-clair))]" aria-hidden="true" />
         <span className="text-laiton-clair">Preuve du résultat</span>
       </div>
 

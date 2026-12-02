@@ -145,7 +145,8 @@ export default function Dissection({ r, a, onChoisir }: Props) {
     <Chapitre
       id="dossier-dissection"
       numero="02"
-      code="Claim Dissection"
+      repliable
+      code="Analyse de l’affirmation"
       titre={
         <>
           Dissection de <em className="text-laiton-clair">l’affirmation</em>
@@ -182,7 +183,7 @@ export default function Dissection({ r, a, onChoisir }: Props) {
 
             {/* Le spécimen sous verre */}
             <div className="relative lg:col-span-7">
-              <div className="relative border border-trait bg-[radial-gradient(80%_70%_at_30%_20%,rgb(201_166_107/0.08),transparent_70%),linear-gradient(to_bottom,rgb(29_26_21/0.55),rgb(14_13_11/0.3))] p-7 sm:p-10">
+              <div className="relative border border-trait bg-[radial-gradient(80%_70%_at_30%_20%,rgb(214_173_95/0.08),transparent_70%),linear-gradient(to_bottom,rgb(17_27_51/0.55),rgb(5_7_13/0.3))] p-7 sm:p-10">
                 <span className="absolute top-3 left-3 size-4 border-t border-l border-laiton" aria-hidden="true" />
                 <span className="absolute right-3 bottom-3 size-4 border-r border-b border-laiton" aria-hidden="true" />
                 <p className="mb-6 flex justify-between font-mono text-micro tracking-catalogue text-os-3 uppercase">

@@ -144,12 +144,12 @@ export default function Artefact({
       }`}
       {...accessibilite}
     >
-      <div className="absolute inset-0 animate-halo bg-[radial-gradient(circle_at_50%_58%,rgb(201_166_107/0.2),transparent_58%)]" />
+      <div className="absolute inset-0 animate-halo bg-[radial-gradient(circle_at_50%_58%,rgb(214_173_95/0.2),transparent_58%)]" />
       <div className="absolute inset-0 transform-3d transform-[rotateX(-16deg)]" ref={rotor}>
         {forme.ailettes.map((hauteur, i) => (
           <span
             key={i}
-            className="absolute bottom-[20%] left-1/2 ml-[calc(-0.0425*var(--s))] h-[calc(var(--s)*var(--h)*0.8)] w-[calc(var(--s)*0.085)] origin-bottom animate-respirer border border-b-0 border-[rgb(232_205_150/0.32)] bg-[linear-gradient(to_top,rgb(201_166_107/0.55),rgb(236_230_216/0.1)_72%,rgb(236_230_216/0))] transform-[rotateY(var(--a))_translateZ(var(--r))] [animation-delay:calc(var(--i)*-0.55s)]"
+            className="absolute bottom-[20%] left-1/2 ml-[calc(-0.0425*var(--s))] h-[calc(var(--s)*var(--h)*0.8)] w-[calc(var(--s)*0.085)] origin-bottom animate-respirer border border-b-0 border-[rgb(241_208_140/0.32)] bg-[linear-gradient(to_top,rgb(214_173_95/0.55),rgb(231_237_246/0.1)_72%,rgb(231_237_246/0))] transform-[rotateY(var(--a))_translateZ(var(--r))] [animation-delay:calc(var(--i)*-0.55s)]"
             style={{ "--i": i, "--h": hauteur, "--a": `${(i * 360) / n}deg` } as CSSProperties}
           />
         ))}
@@ -163,7 +163,7 @@ export default function Artefact({
         {/* Noyau vermillon : deux plans croisés pour rester visible sous tous les angles */}
         <span className="absolute bottom-[20%] left-1/2 h-[62%] w-px bg-[linear-gradient(to_top,var(--color-vermillon),rgb(228_81_47/0))] shadow-[0_0_14px_rgb(228_81_47/0.7)] transform-3d after:absolute after:inset-0 after:[background:inherit] after:transform-[rotateY(90deg)]" />
       </div>
-      <div className="absolute bottom-[12%] left-1/2 h-[16%] w-[82%] -translate-x-1/2 rounded-[50%] border border-os/9 bg-[radial-gradient(ellipse_at_center,rgb(232_205_150/0.22),transparent_68%)]" />
+      <div className="absolute bottom-[12%] left-1/2 h-[16%] w-[82%] -translate-x-1/2 rounded-[50%] border border-os/9 bg-[radial-gradient(ellipse_at_center,rgb(241_208_140/0.22),transparent_68%)]" />
     </div>
   );
 }

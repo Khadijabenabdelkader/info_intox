@@ -43,7 +43,7 @@ export default function Investigation({ rapport: r, onNouvelle }: { rapport: Ana
   const aller = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <section id="rapport" className="mt-[14vh] scroll-mt-24 lg:grid lg:grid-cols-[9.5rem_1fr] lg:gap-x-12" aria-label="Rapport d’investigation">
+    <section id="rapport" className="mt-[14vh] scroll-mt-24 lg:grid lg:grid-cols-[9.5rem_1fr] lg:gap-x-12" aria-label="Rapport d’enquête">
       {/* Rail des chapitres */}
       <nav className="hidden lg:block" aria-label="Chapitres du rapport">
         <div className="sticky top-28">

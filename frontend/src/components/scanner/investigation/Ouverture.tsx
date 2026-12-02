@@ -1,3 +1,4 @@
+import { m } from "framer-motion";
 import { useState, type CSSProperties } from "react";
 import type { AnalyzeResponse } from "../../../types";
 import Chapitre from "./Chapitre";
@@ -33,7 +34,7 @@ function Carottage({ r, choisie, onChoisir }: { r: AnalyzeResponse; choisie: num
         <span>Carottage du texte · position des affirmations</span>
         <span className="tabular-nums">{r.texte.length} caractères</span>
       </figcaption>
-      <div className="relative mt-3 h-14 border-y border-trait bg-[repeating-linear-gradient(90deg,rgb(236_230_216/0.07)_0_1px,transparent_1px_12px)]">
+      <div className="relative mt-3 h-14 border-y border-trait bg-[repeating-linear-gradient(90deg,rgb(231_237_246/0.07)_0_1px,transparent_1px_12px)]">
         {r.entites.nombres.concat(r.entites.dates, r.entites.lieux, r.entites.noms_propres).map((e) => (
           <span
             key={`e${e.passage.debut}`}
@@ -103,7 +104,7 @@ export default function Ouverture({ r, choisie, onChoisir }: Props) {
     <Chapitre
       id="dossier-ouverture"
       numero="01"
-      code="Investigation Overview"
+      code="Vue d’ensemble de l’enquête"
       titre={
         <>
           Ouverture du <em className="text-laiton-clair">dossier</em>
@@ -131,11 +132,18 @@ export default function Ouverture({ r, choisie, onChoisir }: Props) {
                 <Revelation texte={`${n} affirmations isolées dans le texte.`} />
               </p>
               <ol className="mt-8 grid gap-3">
-                {r.affirmations.map((a) => (
-                  <li key={a.id} className="grid grid-cols-[3rem_1fr] items-baseline">
+                {/* Les affirmations extraites par le serveur apparaissent l’une après l’autre. */}
+                {r.affirmations.map((a, i) => (
+                  <m.li
+                    key={a.id}
+                    className="grid grid-cols-[3rem_1fr] items-baseline"
+                    initial={{ opacity: 0, x: -18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.6 + i * 0.22, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+                  >
                     <span className="font-mono text-xs text-laiton tabular-nums">A{numeroAff(a)}</span>
                     <span className="font-serif text-[1.35rem]/snug text-os-2">{a.enonce}</span>
-                  </li>
+                  </m.li>
                 ))}
               </ol>
             </>

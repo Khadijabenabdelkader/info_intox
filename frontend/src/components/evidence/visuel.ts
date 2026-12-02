@@ -1,13 +1,16 @@
 import type { StatutPreuve, TypeSource } from "../../types";
 
-/** Présentation de chaque type de source (classes Tailwind complètes, détectables). */
+/**
+ * Présentation de chaque type de source (classes Tailwind complètes, détectables).
+ * Les clés restent les valeurs techniques du JSON ; seuls « nom » et « court » sont affichés.
+ */
 export const TYPES: Record<
   TypeSource,
-  { nom: string; code: string; role: string; texte: string; bordure: string; fil: string }
+  { nom: string; court: string; role: string; texte: string; bordure: string; fil: string }
 > = {
   context: {
     nom: "Contexte",
-    code: "context",
+    court: "Contexte",
     role: "Explique le principe, sans mesurer le résultat.",
     texte: "text-os-2",
     bordure: "border-os-3",
@@ -15,7 +18,7 @@ export const TYPES: Record<
   },
   insufficient: {
     nom: "Preuve insuffisante",
-    code: "insufficient",
+    court: "Insuffisante",
     role: "Touche le sujet, mais n’établit pas ce résultat.",
     texte: "text-vermillon",
     bordure: "border-vermillon/60",
@@ -23,7 +26,7 @@ export const TYPES: Record<
   },
   support: {
     nom: "Mesure favorable",
-    code: "support",
+    court: "Favorable",
     role: "Mesure directe du résultat, qui va dans son sens.",
     texte: "text-laiton-clair",
     bordure: "border-laiton-clair",
@@ -31,7 +34,7 @@ export const TYPES: Record<
   },
   contradiction: {
     nom: "Mesure contraire",
-    code: "contradiction",
+    court: "Contraire",
     role: "Mesure directe du résultat, qui le dément.",
     texte: "text-vermillon",
     bordure: "border-vermillon",

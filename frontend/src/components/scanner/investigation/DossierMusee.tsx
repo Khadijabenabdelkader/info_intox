@@ -13,7 +13,7 @@ export default function DossierMusee({ lien }: { lien: Rattachement | undefined 
   return (
     <div className="mt-14 border-t border-os pt-6">
       <p className="flex items-center gap-2.5 font-mono text-micro tracking-catalogue text-laiton uppercase">
-        <Waypoints size={14} aria-hidden="true" /> Sources documentaires du musée · Evidence Map
+        <Waypoints size={14} aria-hidden="true" /> Sources documentaires du musée · Carte des preuves
       </p>
       {!lien ? (
         <p className="mt-4 max-w-2xl text-[0.95rem]/relaxed text-os-3 italic">
@@ -42,7 +42,7 @@ export default function DossierMusee({ lien }: { lien: Rattachement | undefined 
             viewTransition
             className="group inline-flex items-center justify-between gap-4 border border-os px-5 py-3.5 font-mono text-[0.72rem] font-medium tracking-etiquette uppercase transition-colors duration-300 hover:bg-os hover:text-onyx lg:col-span-4"
           >
-            Ouvrir l’Evidence Map
+            Ouvrir la carte des preuves
             <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
               →
             </span>

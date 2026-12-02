@@ -12,7 +12,7 @@ export default function Verdict({ r, onNouvelle }: { r: AnalyzeResponse; onNouve
     <Chapitre
       id="dossier-verdict"
       numero="06"
-      code="Final Verdict"
+      code="Verdict final"
       titre={
         <>
           Conclusions du <em className="text-laiton-clair">laboratoire</em>

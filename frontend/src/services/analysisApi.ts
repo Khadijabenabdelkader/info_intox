@@ -1,5 +1,20 @@
 import type { AnalyzeRequest, AnalyzeResponse } from "../types";
+import { NOMS } from "../textes";
 import { API, MESSAGE_HORS_LIGNE } from "./api";
+
+/**
+ * Messages présentés au visiteur pour chaque code d'erreur renvoyé par POST /api/analyze
+ * (backend/app/services/groq_service.py). Un code inconnu garde le message du serveur.
+ */
+const MESSAGES_ERREUR: Record<string, string> = {
+  ia_non_configuree: `L’${NOMS.analyseur} n’est pas encore relié à son moteur d’analyse : la clé d’accès manque côté serveur.`,
+  ia_refusee: "Le moteur d’analyse a refusé la connexion : la clé d’accès du serveur semble invalide.",
+  trop_de_demandes: "Le laboratoire est très sollicité : patientez quelques secondes avant de relancer l’analyse.",
+  delai_depasse: "L’analyse a pris trop de temps. Essayez avec un texte plus court.",
+  ia_injoignable: "Le moteur d’analyse est injoignable pour le moment. Réessayez dans un instant.",
+  ia_erreur: "Le moteur d’analyse a rencontré une erreur. Réessayez dans un instant.",
+  reponse_invalide: "Le moteur d’analyse a renvoyé une réponse inexploitable. Réessayez dans un instant.",
+};
 
 /** Limites partagées avec backend/app/schemas/analysis.py. */
 export const LIMITES = { texteMin: 10, texteMax: 6000, titreMax: 200 } as const;
@@ -65,12 +80,11 @@ export async function analyserTexte(
         422,
         `Le texte doit contenir entre ${LIMITES.texteMin} et ${LIMITES.texteMax} caractères.`,
       );
-    if (detail && typeof detail === "object" && "message" in detail)
-      throw new ErreurAnalyse(
-        String((detail as { code?: string }).code ?? "erreur"),
-        r.status,
-        String((detail as { message: string }).message),
-      );
+    if (detail && typeof detail === "object" && "message" in detail) {
+      const code = String((detail as { code?: string }).code ?? "erreur");
+      // Le message affiché suit le vocabulaire de l'interface ; le contrat API (code, message) ne change pas.
+      throw new ErreurAnalyse(code, r.status, MESSAGES_ERREUR[code] ?? String((detail as { message: string }).message));
+    }
     throw new ErreurAnalyse("erreur", r.status, `Le laboratoire a répondu par une erreur ${r.status}.`);
   }
   return r.json() as Promise<AnalyzeResponse>;

@@ -81,7 +81,7 @@ function Salle({ id }: { id: string }) {
         <div className="relative self-start lg:sticky lg:top-24">
           {/* Vitrine : verre teinté, cornières de laiton, reflet qui glisse */}
           <div
-            className="relative grid aspect-4/5 max-h-[calc(100svh-9rem)] place-items-center overflow-hidden border border-trait bg-[radial-gradient(70%_55%_at_50%_62%,rgb(201_166_107/0.12),transparent_70%),linear-gradient(to_bottom,rgb(29_26_21/0.6),rgb(14_13_11/0.2))]"
+            className="relative grid aspect-4/5 max-h-[calc(100svh-9rem)] place-items-center overflow-hidden border border-trait bg-[radial-gradient(70%_55%_at_50%_62%,rgb(214_173_95/0.12),transparent_70%),linear-gradient(to_bottom,rgb(17_27_51/0.6),rgb(5_7_13/0.2))]"
             style={{ viewTransitionName: vt("art", f.id) }}
           >
             <span className={`${coin} top-2.5 left-2.5 border-t border-l`} />
@@ -89,7 +89,7 @@ function Salle({ id }: { id: string }) {
             <span className={`${coin} bottom-2.5 left-2.5 border-b border-l`} />
             <span className={`${coin} right-2.5 bottom-2.5 border-r border-b`} />
             <span
-              className="pointer-events-none absolute -inset-1/2 z-2 animate-reflet bg-[linear-gradient(115deg,transparent_44%,rgb(236_230_216/0.06)_49%,transparent_54%)]"
+              className="pointer-events-none absolute -inset-1/2 z-2 animate-reflet bg-[linear-gradient(115deg,transparent_44%,rgb(231_237_246/0.06)_49%,transparent_54%)]"
               aria-hidden="true"
             />
             <Artefact id={f.id} taille="vitrine" manipulable />
@@ -134,7 +134,7 @@ function Salle({ id }: { id: string }) {
                     <span className="pt-1 font-mono text-etiquette text-laiton">{String(i + 1).padStart(2, "0")}</span>
                     <div>
                       <p className={`font-mono text-micro tracking-catalogue uppercase ${TYPES[s.type].texte}`}>
-                        {TYPES[s.type].nom} · {s.type}
+                        {TYPES[s.type].nom}
                       </p>
                       <a
                         href={s.url}
@@ -197,7 +197,7 @@ function Salle({ id }: { id: string }) {
             <span className={`${suiteTitre} group-hover:translate-x-2`}>{suivante.titre}</span>
           </Link>
         ) : (
-          <Link to="/#inventaire" viewTransition className={`${suite} justify-items-end text-right`}>
+          <Link to="/musee#inventaire" viewTransition className={`${suite} justify-items-end text-right`}>
             <span className={surtitre}>Fin de l’aile →</span>
             <span className={`${suiteTitre} group-hover:translate-x-2`}>Retour à l’inventaire</span>
           </Link>
@@ -222,7 +222,7 @@ function Laboratoire({ fiche }: { fiche: Fiche }) {
         Laboratoire d’analyse
       </h2>
       <p className="mt-4 max-w-lg text-os-2">
-        Cette promesse est-elle documentée ? Examinez-la au Truth Scanner : vous pourrez la
+        Cette promesse est-elle documentée ? Examinez-la avec l’Analyseur de vérité : vous pourrez la
         modifier, la compléter, puis lancer l’analyse.
       </p>
       <Link
@@ -257,7 +257,7 @@ function Laboratoire({ fiche }: { fiche: Fiche }) {
             </span>
             <span>
               <span className="block font-mono text-etiquette font-medium tracking-etiquette text-os uppercase">
-                Ouvrir le dossier de sources · Evidence Map
+                Ouvrir le dossier de sources · Carte des preuves
               </span>
               <span className="mt-1 block text-[0.92rem] text-os-2">
                 {dossier.repartition.context + dossier.repartition.insufficient + dossier.repartition.support + dossier.repartition.contradiction}{" "}

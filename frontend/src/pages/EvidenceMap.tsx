@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import Avis from "../components/Avis";
 import DossierSource from "../components/evidence/DossierSource";
+import GrapheRelations from "../components/evidence/GrapheRelations";
 import NiveauPreuve from "../components/evidence/NiveauPreuve";
 import SpectrePreuves from "../components/evidence/SpectrePreuves";
 import { TEINTE_STATUT, TYPES } from "../components/evidence/visuel";
@@ -11,6 +12,7 @@ import { ErreurApi, MESSAGE_HORS_LIGNE } from "../services/api";
 import { evidenceApi } from "../services/evidenceApi";
 import { chargement, retour, surtitre } from "../styles";
 import type { EvidenceMap as Carte, ResumeEvidence, TypeSource } from "../types";
+import { ACTIONS, NOMS, titrePage } from "../textes";
 
 const page = "relative z-1 px-marge pt-26 pb-24";
 const ORDRE: TypeSource[] = ["support", "contradiction", "context", "insufficient"];
@@ -29,13 +31,13 @@ function Index() {
   const [dossiers, setDossiers] = useState<ResumeEvidence[] | null>(null);
   const [erreur, setErreur] = useState(false);
   useEffect(() => {
-    document.title = "Evidence Map — TIME VAULT 2046";
+    document.title = titrePage(NOMS.carte);
     evidenceApi.liste().then(setDossiers).catch(() => setErreur(true));
   }, []);
 
   return (
     <main id="contenu" className={page}>
-      <EnTete titre={<>Evidence <em className="text-laiton-clair">Map</em></>} />
+      <EnTete titre={<>Carte des <em className="text-laiton-clair">preuves</em></>} />
       <p className="mt-8 max-w-2xl text-os-2">
         Pour chaque promesse de la collection, l’équipe du musée a réuni des sources réelles, ouvertes et vérifiées.
         La carte montre ce que chacune démontre vraiment — et ce qu’elle ne démontre pas.
@@ -58,7 +60,7 @@ function Index() {
                 <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-micro tracking-catalogue text-os-3 uppercase lg:col-span-3 lg:self-center">
                   {ORDRE.map((t) => (
                     <span key={t} className={d.repartition[t] ? TYPES[t].texte : ""}>
-                      {TYPES[t].code} {d.repartition[t]}
+                      {TYPES[t].court} {d.repartition[t]}
                     </span>
                   ))}
                 </p>
@@ -86,7 +88,7 @@ function Dossier({ id }: { id: string }) {
       .then((c) => {
         setCarte(c);
         setEtat("ok");
-        document.title = `Evidence Map · ${c.affirmation.enonce} — TIME VAULT 2046`;
+        document.title = titrePage(`${NOMS.carte} · ${c.affirmation.enonce}`);
       })
       .catch((e) => setEtat(e instanceof ErreurApi && e.status === 404 ? "absent" : "erreur"));
   }, [id]);
@@ -112,13 +114,13 @@ function Dossier({ id }: { id: string }) {
         <Link to="/preuves" viewTransition className={retour}>
           ← Toutes les archives
         </Link>
-        <span className="hidden sm:inline">Evidence Map / {carte.affirmation.id}</span>
+        <span className="hidden sm:inline">{NOMS.carte} / {carte.affirmation.id}</span>
       </nav>
 
       {/* 1. L'affirmation et son statut */}
       <header className="grid gap-10 border-b border-trait pb-12 lg:grid-cols-12 lg:gap-x-6">
         <div className="lg:col-span-8">
-          <p className={surtitre}>Evidence Map · affirmation principale</p>
+          <p className={surtitre}>{NOMS.carte} · affirmation principale</p>
           <blockquote className="mt-5 font-serif text-[clamp(2.2rem,5vw,4.8rem)]/[1.05] tracking-[-0.025em] text-balance">
             <span className="text-laiton">« </span>
             {carte.affirmation.enonce}
@@ -136,7 +138,7 @@ function Dossier({ id }: { id: string }) {
                 viewTransition
                 className={`${retour} inline-flex items-center gap-2`}
               >
-                <ScanSearch size={13} aria-hidden="true" /> Analyser le texte au Truth Scanner
+                <ScanSearch size={13} aria-hidden="true" /> Analyser le texte {ACTIONS.avecAnalyseur}
               </Link>
             )}
           </div>
@@ -153,11 +155,26 @@ function Dossier({ id }: { id: string }) {
         </aside>
       </header>
 
-      {/* 2. La carte */}
+      {/* 2. Le graphe des relations, interactif */}
+      <Chapitre
+        id="evidence-graphe"
+        numero="01"
+        code="Graphe des relations"
+        titre={<>Affirmation et <em className="text-laiton-clair">sources</em></>}
+        chapo="Chaque source est reliée à l’affirmation selon ce qu’elle apporte réellement. Les liens de contexte s’arrêtent avant l’affirmation : expliquer un principe n’est pas prouver un résultat."
+      >
+        {carte.sources.length === 0 ? (
+          <p className="font-serif text-avis text-os-2">Aucune source n’a encore été versée à ce dossier.</p>
+        ) : (
+          <GrapheRelations carte={carte} choisie={source?.id ?? null} onChoisir={setChoisie} />
+        )}
+      </Chapitre>
+
+      {/* 3. Le spectre de la preuve */}
       <Chapitre
         id="evidence-carte"
-        numero="01"
-        code="Evidence Map"
+        numero="02"
+        code="Carte des preuves"
         titre={<>Le spectre de la <em className="text-laiton-clair">preuve</em></>}
         chapo="Chaque source est placée selon sa distance au résultat annoncé. Seule une mesure directe du résultat annoncé — dans les conditions où il est annoncé — peut atteindre l’affirmation."
       >
@@ -170,7 +187,7 @@ function Dossier({ id }: { id: string }) {
 
       {/* 3. Le dossier de la source choisie */}
       {source && (
-        <Chapitre id="evidence-source" numero="02" code="Source Record" titre={<>Ce que dit <em className="text-laiton-clair">la source</em></>}>
+        <Chapitre id="evidence-source" numero="03" code="Fiche de la source" titre={<>Ce que dit <em className="text-laiton-clair">la source</em></>}>
           <DossierSource s={source} consulteLe={carte.consulte_le} />
         </Chapitre>
       )}
@@ -178,8 +195,8 @@ function Dossier({ id }: { id: string }) {
       {/* 4. Le moteur mathématique */}
       <Chapitre
         id="evidence-niveau"
-        numero="03"
-        code="Mathematical Truth Engine"
+        numero="04"
+        code="Moteur mathématique de vérité"
         titre={<>Niveau de <em className="text-laiton-clair">preuve</em></>}
         chapo="Les trois critères du moteur, cette fois évalués d’après les sources. Une source de contexte n’est jamais une preuve directe : elle ne rapporte aucun point."
       >
@@ -187,7 +204,7 @@ function Dossier({ id }: { id: string }) {
       </Chapitre>
 
       {/* 5. Synthèse */}
-      <Chapitre id="evidence-synthese" numero="04" code="Synthesis" titre={<>Établi, <em className="text-laiton-clair">à vérifier</em>, limites</>}>
+      <Chapitre id="evidence-synthese" numero="05" code="Synthèse" titre={<>Établi, <em className="text-laiton-clair">à vérifier</em>, limites</>}>
         <div className="grid gap-12 lg:grid-cols-3 lg:gap-x-8">
           {[
             { titre: "Ce qui est établi", items: carte.synthese.etabli, couleur: "text-laiton-clair", vide: "Rien n’est établi par les sources du dossier." },
