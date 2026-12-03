@@ -1,0 +1,6 @@
+[
+  { "id": "sante", "titre": "Santé", "icone": "sante", "ordre": 0 },
+  { "id": "environnement", "titre": "Environnement", "icone": "environnement", "ordre": 1 },
+  { "id": "architecture", "titre": "Architecture", "icone": "architecture", "ordre": 2 },
+  { "id": "energie", "titre": "Énergie", "icone": "energie", "ordre": 3 }
+]

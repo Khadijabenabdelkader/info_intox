@@ -11,6 +11,7 @@ import pytest
 from app.config import settings
 from app.services import base_donnees
 from app.services.migration import migrer
+from app.services.migration_domaines import migrer_domaines
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +21,7 @@ def base_de_test(request):
         return
     db = mongomock.MongoClient(tz_aware=True)["TimeVaultTests"]
     migrer(db, settings.data_dir / "fiches.json", simulation=False)
+    migrer_domaines(db, simulation=False)  # collection « domaines » + domaine_id des fiches
     base_donnees.utiliser(db)
     yield db
     base_donnees.utiliser(None)

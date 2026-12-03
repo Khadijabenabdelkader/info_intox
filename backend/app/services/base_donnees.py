@@ -21,6 +21,8 @@ log = logging.getLogger("time_vault.base")
 FICHES = "fiches"
 ANALYSES = "analyses"
 PARTIES = "parties"
+DOMAINES = "domaines"
+MUSEES = "musees"
 
 _client: MongoClient | None = None
 _base_de_test: Database | None = None
@@ -66,6 +68,13 @@ def preparer_index(db: Database | None = None) -> None:
     db[ANALYSES].create_index([("cree_le", DESCENDING)], name="par_date")
     db[PARTIES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
     db[PARTIES].create_index([("cree_le", DESCENDING)], name="par_date")
+    # Domaines et musées : un domaine contient plusieurs musées ; une archive peut servir à
+    # plusieurs musées, mais une seule fois par domaine.
+    db[DOMAINES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
+    db[FICHES].create_index([("domaine_id", ASCENDING)], name="par_domaine")
+    db[MUSEES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
+    db[MUSEES].create_index([("archive_id", ASCENDING), ("domaine_id", ASCENDING)], unique=True, name="archive_domaine_unique")
+    db[MUSEES].create_index([("domaine_id", ASCENDING), ("cree_le", DESCENDING)], name="par_domaine")
 
 
 def etat() -> dict:

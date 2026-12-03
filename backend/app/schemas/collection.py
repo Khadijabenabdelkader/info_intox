@@ -65,6 +65,8 @@ class AffirmationFiche(BaseModel):
 class Fiche(BaseModel):
     model_config = ConfigDict(extra="allow")
 
+    # Domaine du Musée : identifiant d'un document de la collection « domaines ».
+    domaine_id: str | None = None
     id: str
     titre: str
     annee: int

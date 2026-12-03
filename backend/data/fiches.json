@@ -1,6 +1,7 @@
 [
   {
     "id": "facade-respirante",
+    "domaine_id": "architecture",
     "titre": "La façade qui respire",
     "annee": 2041,
     "promesse": "Cette façade réduit la température de 8 °C dans toutes les classes.",
@@ -102,6 +103,7 @@
   },
   {
     "id": "vaccin-arnm",
+    "domaine_id": "sante",
     "titre": "Le vaccin à ARNm",
     "lieu": "Laboratoires et hôpitaux du monde entier",
     "annee": 2020,

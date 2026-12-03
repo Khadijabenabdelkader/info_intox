@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 
 from app.config import settings
-from app.routes import analysis, archives, collection, defis, evidence
+from app.routes import analysis, archives, collection, defis, evidence, musees
 from app.services import base_donnees
 from app.services.groq_service import ErreurAnalyse
 
@@ -81,3 +81,4 @@ app.include_router(analysis.router)
 app.include_router(evidence.router)
 app.include_router(defis.router)
 app.include_router(archives.router)
+app.include_router(musees.router)
