@@ -28,6 +28,8 @@ class AnalyzeRequest(BaseModel):
     titre: str | None = Field(default=None, max_length=TITRE_MAX)
     texte: str = Field(min_length=TEXTE_MIN, max_length=TEXTE_MAX)
     fiche_id: str | None = Field(default=None, max_length=120)
+    # Analyser par les seules règles locales, sans appeler l'IA (choix du visiteur).
+    forcer_regles: bool = False
 
     @field_validator("titre")
     @classmethod
@@ -44,6 +46,9 @@ class IndiceLlm(BaseModel):
     present: bool = False
     extrait: str | None = None
     explication: str = ""
+    # Rempli seulement par les règles locales (ex. source vague) ; ajouté à l'explication
+    # quand l'élément n'est pas documenté.
+    remarque: str = ""
 
 
 class AffirmationLlm(BaseModel):
@@ -195,6 +200,51 @@ class Controle(BaseModel):
     details: list[str] = []
 
 
+ModeAnalyse = Literal["ia", "regles"]
+CleAxe = Literal["source", "methode", "portee", "ton", "pression", "coherence"]
+
+
+class Observation(BaseModel):
+    """Un indice qui met à jour un axe : « pour » (α + 1) ou « contre » (β + 1)."""
+
+    sens: Literal["pour", "contre"]
+    passage: Passage | None = None  # toujours retrouvé mot pour mot, ou absent
+    explication: str
+    origine: ModeAnalyse
+
+
+class Axe(BaseModel):
+    cle: CleAxe
+    libelle: str
+    question: str
+    poids: float
+    alpha: float
+    beta: float
+    moyenne: float
+    observations: list[Observation]
+    note: str | None = None
+
+
+class Fiabilite(BaseModel):
+    """Fiabilité documentaire : moyenne pondérée de six lois Beta (app/services/fiabilite.py)."""
+
+    version: str
+    mode: ModeAnalyse
+    axes: list[Axe]
+    score: float
+    pourcentage: int
+    categorie: Literal["bien_documente", "a_verifier", "peu_documente"]
+    categorie_libelle: str
+    avertissement: str
+
+
+class Repli(BaseModel):
+    """Pourquoi l'analyse a été faite par les règles locales plutôt que par l'IA."""
+
+    code: str
+    message: str
+
+
 class AnalyzeResponse(BaseModel):
     titre: str | None
     texte: str
@@ -211,6 +261,15 @@ class AnalyzeResponse(BaseModel):
     modele: str
     duree_ms: int
     avertissement: str
+    # Mode réellement utilisé (« ia » ou « regles »), raison du repli éventuel, et fiabilité
+    # documentaire. Facultatifs : les enquêtes archivées avant leur ajout restent lisibles.
+    mode: ModeAnalyse = "ia"
+    repli: Repli | None = None
+    fiabilite: Fiabilite | None = None
+    # Archives des enquêtes (MongoDB) : identifiant de l'analyse archivée, ou message si
+    # l'archivage a échoué (l'analyse reste alors affichée, mais n'est pas conservée).
+    analyse_id: str | None = None
+    archivage: str | None = None
 
 
 from app.schemas.evidence import Rattachement  # noqa: E402

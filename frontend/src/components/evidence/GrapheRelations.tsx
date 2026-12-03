@@ -58,9 +58,11 @@ interface Props {
   carte: EvidenceMap;
   choisie: string | null;
   onChoisir: (id: string) => void;
+  /** Lien vers le dossier complet d'une source (ancre de la page, ou page de la carte). */
+  lienDetail?: string;
 }
 
-export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
+export default function GrapheRelations({ carte, choisie, onChoisir, lienDetail = "#evidence-source" }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [noeuds, setNoeuds] = useState(() => disposer(carte));
   const [vue, setVue] = useState({ x: 0, y: 0, k: 1 });
@@ -152,12 +154,20 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
   };
 
   const noeudChoisi = noeuds.find((n) => n.id === selection) ?? affirmation;
-  const survole = noeuds.find((n) => n.id === survol);
-  const versEcran = (n: Noeud) => {
-    const w = svg.current?.getBoundingClientRect().width || L;
-    const f = w / L;
-    return { x: (n.x * vue.k + vue.x) * f, y: (n.y * vue.k + vue.y) * f };
+  // Survol d'un nœud : ses connexions s'éclairent, le reste s'efface.
+  const foyer = survol;
+  const efface = (n: Noeud, r: Relation) =>
+    (eclairee !== null && eclairee !== r) || (foyer !== null && foyer !== "affirmation" && foyer !== n.id);
+  const choisirSource = (id: string) => {
+    setSelection(id);
+    onChoisir(id);
   };
+  const survole = noeuds.find((n) => n.id === survol);
+  /** Position à l'écran en pourcentage du cadre : le SVG garde le rapport L×H, aucune mesure n'est nécessaire. */
+  const versEcran = (n: Noeud) => ({
+    x: `${((n.x * vue.k + vue.x) / L) * 100}%`,
+    y: `calc(${((n.y * vue.k + vue.y) / H) * 100}% + 42px)`,
+  });
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-6">
@@ -210,11 +220,21 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
                 const r = relationDe(n)!;
                 if (masquees.has(r)) return null;
                 const { d, fin, ux, uy } = lien(n, r);
-                const actif = eclairee === r || selection === n.id || survol === n.id;
+                const actif = eclairee === r || selection === n.id || foyer === n.id || foyer === "affirmation";
                 const st = RELATIONS[r];
                 return (
-                  <g key={`l-${n.id}`} opacity={eclairee && eclairee !== r ? 0.25 : 1} className="transition-opacity duration-300">
-                    <path d={d} fill="none" stroke={st.trait} strokeWidth={actif ? 2.4 : 1.4} strokeDasharray={st.tirets} />
+                  <g key={`l-${n.id}`} opacity={efface(n, r) ? 0.18 : 1} className="transition-opacity duration-300">
+                    {actif && <path d={d} fill="none" stroke={st.trait} strokeWidth={7} opacity={0.18} />}
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke={st.trait}
+                      strokeWidth={actif ? 2.4 : 1.4}
+                      strokeDasharray={st.tirets}
+                      // Les liens indirects avancent lentement : ils approchent sans jamais atteindre.
+                      className={st.tirets ? "animate-flux" : undefined}
+                      style={st.tirets ? { animationDuration: "6s" } : undefined}
+                    />
                     {st.directe && (
                       <path d={d} fill="none" stroke="#ffffff" strokeWidth={2} strokeDasharray="10 26" className="animate-flux" opacity={0.8} />
                     )}
@@ -274,7 +294,8 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
                     aria-pressed={choisi}
                     aria-label={`${sous} : ${titre}`}
                     className="cursor-pointer outline-none"
-                    opacity={eclairee && eclairee !== r ? 0.35 : 1}
+                    opacity={efface(n, r) ? 0.3 : 1}
+                    style={{ transition: "opacity 300ms" }}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       commencer(e, "noeud", n);
@@ -314,7 +335,7 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 className="pointer-events-none absolute z-10 max-w-64 border border-cyan/50 bg-onyx/90 px-3 py-2 text-[0.82rem]/snug text-os-2 shadow-[0_0_24px_rgb(95_227_255/0.25)] backdrop-blur-md"
-                style={{ left: versEcran(survole).x, top: versEcran(survole).y + 42, transform: "translateX(-50%)" }}
+                style={{ left: versEcran(survole).x, top: versEcran(survole).y, transform: "translateX(-50%)" }}
               >
                 {survole.genre === "source"
                   ? TYPES[survole.source.type].role
@@ -346,7 +367,7 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
           </div>
         </div>
         <p className="mt-2 font-mono text-micro tracking-catalogue text-os-3 uppercase">
-          Glissez les nœuds ou la carte · Ctrl + molette pour zoomer · cliquez un nœud pour son détail
+          Survolez un nœud pour éclairer ses liens · glissez les nœuds ou la carte · Ctrl + molette pour zoomer · cliquez pour le détail
         </p>
       </div>
 
@@ -369,6 +390,30 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
                   {carte.sources.length > 1 ? "s" : ""} au dossier, dont {carte.evaluation.sources_directes} directe
                   {carte.evaluation.sources_directes > 1 ? "s" : ""}.
                 </p>
+                <p className="mt-6 font-mono text-micro tracking-catalogue text-os-3 uppercase">Ses sources</p>
+                <ul className="mt-2 grid gap-1.5">
+                  {carte.sources.map((src) => (
+                    <li key={src.id}>
+                      <button
+                        type="button"
+                        onClick={() => choisirSource(src.id)}
+                        onMouseEnter={() => setSurvol(src.id)}
+                        onMouseLeave={() => setSurvol(null)}
+                        onFocus={() => setSurvol(src.id)}
+                        onBlur={() => setSurvol(null)}
+                        className="group grid w-full cursor-pointer grid-cols-[0.5rem_1fr] items-baseline gap-x-3 border-b border-trait py-2 text-left"
+                      >
+                        <span className="size-2 rounded-full" style={{ background: RELATIONS[src.type].trait }} aria-hidden="true" />
+                        <span>
+                          <span className={`block font-mono text-micro tracking-catalogue uppercase ${RELATIONS[src.type].texte}`}>
+                            {TYPES[src.type].nom}
+                          </span>
+                          <span className="block font-serif text-[1.02rem]/snug text-os-2 transition-colors group-hover:text-os">{src.titre}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
             {noeudChoisi.genre === "source" && (
@@ -381,16 +426,37 @@ export default function GrapheRelations({ carte, choisie, onChoisir }: Props) {
                 <blockquote lang={noeudChoisi.source.langue} className="mt-4 border-l border-laiton/60 pl-3 font-serif text-[1.05rem]/snug text-os italic">
                   « {noeudChoisi.source.extraits[0]} »
                 </blockquote>
-                <p className="mt-4 text-[0.9rem]/relaxed text-os-2">
-                  <span className="text-vermillon">N’établit pas : </span>
-                  {noeudChoisi.source.n_etablit_pas}
+                <p className="mt-3 font-mono text-micro tracking-catalogue text-os-3 uppercase">
+                  {noeudChoisi.source.directe ? "Source directe" : "Source indirecte · ne compte pas comme preuve"}
                 </p>
+                <dl className="mt-4 grid gap-3 text-[0.9rem]/relaxed">
+                  <div>
+                    <dt className="font-mono text-micro tracking-catalogue text-laiton-clair uppercase">Ce qu’elle démontre</dt>
+                    <dd className="mt-1 text-os-2">{noeudChoisi.source.etablit}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-micro tracking-catalogue text-vermillon uppercase">Ce qu’elle ne démontre pas</dt>
+                    <dd className="mt-1 text-os-2">{noeudChoisi.source.n_etablit_pas}</dd>
+                  </div>
+                  {noeudChoisi.source.methode && (
+                    <div>
+                      <dt className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Méthode</dt>
+                      <dd className="mt-1 text-os-2">{noeudChoisi.source.methode}</dd>
+                    </div>
+                  )}
+                  {noeudChoisi.source.portee && (
+                    <div>
+                      <dt className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Portée</dt>
+                      <dd className="mt-1 text-os-2">{noeudChoisi.source.portee}</dd>
+                    </div>
+                  )}
+                </dl>
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-micro tracking-catalogue uppercase">
                   <a href={noeudChoisi.source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-cyan-pale hover:underline">
                     Document original <ExternalLink size={12} aria-hidden="true" />
                   </a>
-                  <a href="#evidence-source" className="text-os-2 hover:text-os">
-                    Dossier complet ↓
+                  <a href={lienDetail} className="text-os-2 hover:text-os">
+                    {lienDetail.startsWith("#") ? "Dossier complet ↓" : "Dossier complet →"}
                   </a>
                 </div>
               </>

@@ -7,7 +7,7 @@
  * texte, déjà vérifiées par le serveur. Le verdict est composé par des règles
  * explicites, sans nouvel appel au modèle.
  */
-import type { Affirmation, AnalyzeResponse, CleCritere, Critere, Entite, Passage } from "../../../types";
+import type { Affirmation, AnalyzeResponse, CleCritere, Critere, Entite, EvidenceMap, Passage, Rattachement, StatutPreuve } from "../../../types";
 
 export const chevauche = (a: Passage, b: Passage) => a.debut < b.fin && b.debut < a.fin;
 
@@ -93,14 +93,32 @@ const NOTES_ENTITE: Record<"nombre" | "date" | "lieu" | "nom", [string, string]>
   nom: ["Nom propre", "Une personne ou une organisation nommée : une piste pour remonter à l’origine."],
 };
 
+/** Identifiant de position d'un passage : début et fin, uniques dans le texte soumis. */
+export const position = (p: Passage) => `${p.debut}-${p.fin}`;
+
+/**
+ * Retire les doublons exacts (même catégorie, même passage). Le modèle peut renvoyer
+ * deux fois le même repère ; l'afficher deux fois n'apporte rien et casserait l'unicité
+ * des clés React.
+ */
+export function sansDoublons<T extends { passage: Passage }>(liste: T[], categorie: (x: T) => string = () => "") {
+  const vus = new Set<string>();
+  return liste.filter((x) => {
+    const cle = `${categorie(x)}:${position(x.passage)}`;
+    if (vus.has(cle)) return false;
+    vus.add(cle);
+    return true;
+  });
+}
+
 /** Éléments analysés situés DANS le passage de l'affirmation (positions réelles). */
 export function fragmentsDe(a: Affirmation, r: AnalyzeResponse): Fragment[] {
   const dedans = (p: Passage) => chevauche(p, a.passage);
   const res: Fragment[] = [];
   const entites = (liste: Entite[], genre: keyof typeof NOTES_ENTITE) =>
-    liste.filter((e) => dedans(e.passage)).forEach((e) =>
+    sansDoublons(liste.filter((e) => dedans(e.passage))).forEach((e) =>
       res.push({
-        id: `${genre}-${e.passage.debut}`,
+        id: `${genre}-${position(e.passage)}`,
         genre,
         libelle: NOTES_ENTITE[genre][0],
         valeur: e.valeur,
@@ -112,9 +130,9 @@ export function fragmentsDe(a: Affirmation, r: AnalyzeResponse): Fragment[] {
   entites(r.entites.dates, "date");
   entites(r.entites.lieux, "lieu");
   entites(r.entites.noms_propres, "nom");
-  r.formulations.filter((f) => dedans(f.passage)).forEach((f) =>
+  sansDoublons(r.formulations.filter((f) => dedans(f.passage)), (f) => f.type).forEach((f) =>
     res.push({
-      id: `formulation-${f.passage.debut}`,
+      id: `${f.type}-${position(f.passage)}`,
       genre: f.type,
       libelle: f.type === "generalisation" ? "Généralisation" : "Sensationnalisme",
       valeur: f.passage.texte,
@@ -288,4 +306,170 @@ export function verdictDe(r: AnalyzeResponse): Verdict {
 export function horodatage(d = new Date()) {
   const p = (x: number) => String(x).padStart(2, "0");
   return `2046.${p(d.getMonth() + 1)}.${p(d.getDate())} — ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// --------------------------------------------------------------------------- statut de vérification
+
+/**
+ * Statut de vérification d'une affirmation. Il ne vient QUE du dossier de sources du
+ * musée (Rattachement renvoyé par le serveur) : sans dossier, l'affirmation n'a été
+ * confrontée à aucune source extérieure, elle est donc « non vérifiée » — ce qui ne
+ * dit rien de sa fausseté. « Contredite » ou « sources contradictoires » ne sont
+ * jamais déduits du texte seul.
+ */
+export const ETATS: Record<StatutPreuve, { nom: string; sens: string; texte: string; bordure: string; trait: string }> = {
+  etayee: {
+    nom: "Étayée",
+    sens: "Des mesures directes du dossier de sources vont dans son sens.",
+    texte: "text-laiton-clair",
+    bordure: "border-laiton-clair",
+    trait: "#f1d08c",
+  },
+  partiellement_etayee: {
+    nom: "Partiellement étayée",
+    sens: "Une partie seulement de ce qu’elle annonce est mesurée par les sources du dossier.",
+    texte: "text-os",
+    bordure: "border-os-2",
+    trait: "#e7edf6",
+  },
+  contredite: {
+    nom: "Contredite",
+    sens: "Une mesure directe du dossier de sources va contre elle.",
+    texte: "text-vermillon",
+    bordure: "border-vermillon",
+    trait: "#ff5c3d",
+  },
+  contestee: {
+    nom: "Sources contradictoires",
+    sens: "Les mesures directes du dossier ne s’accordent pas : certaines la soutiennent, d’autres la démentent.",
+    texte: "text-os",
+    bordure: "border-os-2",
+    trait: "#e7edf6",
+  },
+  non_verifiee: {
+    nom: "Non vérifiée",
+    sens: "Aucune source directe ne la mesure. Ce n’est pas une preuve qu’elle est fausse : la vérification reste à faire.",
+    texte: "text-cyan-pale",
+    bordure: "border-cyan/60",
+    trait: "#5fe3ff",
+  },
+};
+
+export const ORDRE_ETATS: StatutPreuve[] = ["etayee", "partiellement_etayee", "contestee", "contredite", "non_verifiee"];
+
+export interface EtatPiece {
+  statut: StatutPreuve;
+  lien: Rattachement | null;
+  origine: string;
+}
+
+export function etatPiece(a: Affirmation, r: AnalyzeResponse): EtatPiece {
+  const lien = r.preuves?.find((p) => p.affirmation_id === a.id) ?? null;
+  return lien
+    ? { statut: lien.statut, lien, origine: `Selon le dossier de sources du musée : ${lien.libelle} d’après les sources.` }
+    : {
+        statut: "non_verifiee",
+        lien: null,
+        origine: "Aucun dossier de sources n’est rattaché : l’affirmation n’a été confrontée à aucune source extérieure.",
+      };
+}
+
+/** Le passage d'origine dans son voisinage réel, coupé aux mots. */
+export function voisinage(texte: string, p: Passage, marge = 160) {
+  let d = Math.max(0, p.debut - marge);
+  let f = Math.min(texte.length, p.fin + marge);
+  if (d > 0) {
+    const espace = texte.indexOf(" ", d);
+    if (espace !== -1 && espace < p.debut) d = espace + 1;
+  }
+  if (f < texte.length) {
+    const espace = texte.lastIndexOf(" ", f);
+    if (espace > p.fin) f = espace;
+  }
+  return {
+    avant: `${d > 0 ? "… " : ""}${texte.slice(d, p.debut)}`,
+    dedans: texte.slice(p.debut, p.fin),
+    apres: `${texte.slice(p.fin, f)}${f < texte.length ? " …" : ""}`,
+  };
+}
+
+// --------------------------------------------------------------------------- instrument de mesure
+
+export type Niveau = "documente" | "signale" | "absent";
+
+/** Une ligne de l'instrument : un critère, tel que le serveur l'a évalué. */
+export interface Mesure {
+  cle: CleCritere;
+  libelle: string;
+  niveau: Niveau;
+  question?: string;
+  justification: string | null;
+  origine?: string | null;
+  explication: string;
+  manque: string | null;
+}
+
+/** Ce qu'il faudrait apporter pour remplir chaque critère (explication fixe, pas une donnée). */
+export const MANQUE: Record<CleCritere, string> = {
+  source: "Le nom de l’étude, de l’organisme ou de la publication qui a établi le résultat.",
+  methode: "La façon dont le résultat a été obtenu : instrument, protocole, durée, point de comparaison.",
+  portee: "Les limites du résultat : où, quand, sur combien de cas il a été constaté.",
+};
+
+export const mesuresDuTexte = (a: Affirmation): Mesure[] =>
+  a.evaluation.criteres.map((c) => ({
+    cle: c.cle,
+    libelle: c.libelle,
+    niveau: c.documente ? "documente" : c.non_verifie ? "signale" : "absent",
+    question: c.question,
+    justification: c.documente ? (c.passage?.texte ?? null) : null,
+    origine: c.documente ? "Retrouvé mot pour mot dans le texte soumis" : null,
+    explication: c.explication,
+    manque: c.documente ? null : MANQUE[c.cle],
+  }));
+
+export const mesuresDesSources = (carte: EvidenceMap): Mesure[] =>
+  carte.evaluation.criteres.map((c) => ({
+    cle: c.cle,
+    libelle: c.libelle,
+    niveau: c.documente ? "documente" : "absent",
+    justification: c.documente ? c.extrait : null,
+    origine: c.documente ? (carte.sources.find((s) => s.id === c.source_id)?.titre ?? null) : null,
+    explication: c.explication,
+    manque: c.documente ? null : `Dans une source directe : ${MANQUE[c.cle].charAt(0).toLowerCase()}${MANQUE[c.cle].slice(1)}`,
+  }));
+
+// --------------------------------------------------------------------------- mémoire de l'enquête
+
+export interface Element {
+  texte: string;
+  origine: string;
+}
+
+/** Ce qui soutient, ce qui contredit, les limites : tout vient du texte ou du dossier réel. */
+export function memoireDe(a: Affirmation, r: AnalyzeResponse, carte: EvidenceMap | null) {
+  const soutiens: Element[] = a.evaluation.criteres
+    .filter((c) => c.documente && c.passage)
+    .map((c) => ({ texte: `« ${c.passage!.texte} »`, origine: `${c.libelle} · dans le texte` }));
+  const contradictions: Element[] = r.incoherences
+    .filter((inc) => inc.passages.some((p) => chevauche(p, a.passage)))
+    .map((inc) => ({ texte: inc.description, origine: "Incohérence interne au texte" }));
+  const limites: string[] = a.evaluation.criteres
+    .filter((c) => !c.documente)
+    .map((c) => (c.non_verifie ? `${c.libelle} : signalée par le modèle, mais introuvable dans le texte.` : `${c.libelle} : absente du texte.`));
+
+  if (carte) {
+    for (const s of carte.sources) {
+      if (s.type === "support") soutiens.push({ texte: s.etablit, origine: `${s.titre} · mesure favorable` });
+      if (s.type === "contradiction") contradictions.push({ texte: s.etablit, origine: `${s.titre} · mesure contraire` });
+    }
+    limites.push(...carte.synthese.limites);
+  } else {
+    limites.push("Aucune source extérieure n’a été consultée pour cette affirmation.");
+  }
+  const reste = [
+    ...a.evaluation.criteres.filter((c) => !c.documente).map((c) => `${c.libelle} — ${MANQUE[c.cle]}`),
+    ...(carte?.synthese.a_verifier ?? []),
+  ];
+  return { soutiens, contradictions, limites, reste };
 }

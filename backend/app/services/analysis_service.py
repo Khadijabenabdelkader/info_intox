@@ -7,11 +7,22 @@ from app.schemas.analysis import (
     AnalyzeResponse,
     AVerifier,
     Controle,
+    ModeAnalyse,
+    Repli,
 )
-from app.services import claim_extractor, evidence_service, math_engine
+from app.services import claim_extractor, evidence_service, fiabilite, math_engine
+
+MODELE_REGLES = "règles locales"
 
 
-def construire_rapport(demande: AnalyzeRequest, llm: AnalyseLlm, modele: str, duree_ms: int) -> AnalyzeResponse:
+def construire_rapport(
+    demande: AnalyzeRequest,
+    llm: AnalyseLlm,
+    modele: str,
+    duree_ms: int,
+    mode: ModeAnalyse = "ia",
+    repli: Repli | None = None,
+) -> AnalyzeResponse:
     texte = demande.texte
     rejets: list[str] = []
 
@@ -30,14 +41,16 @@ def construire_rapport(demande: AnalyzeRequest, llm: AnalyseLlm, modele: str, du
             evaluation=math_engine.evaluer(brute, passage, texte),
         ))
 
+    formulations = claim_extractor.extraire_formulations(llm, texte, rejets)
+    incoherences = claim_extractor.extraire_incoherences(llm, texte, rejets)
     return AnalyzeResponse(
         titre=demande.titre,
         texte=texte,
         resume=llm.resume.strip(),
         affirmations=affirmations,
         entites=claim_extractor.extraire_entites(llm, texte, rejets),
-        formulations=claim_extractor.extraire_formulations(llm, texte, rejets),
-        incoherences=claim_extractor.extraire_incoherences(llm, texte, rejets),
+        formulations=formulations,
+        incoherences=incoherences,
         a_verifier=[
             AVerifier(element=v.element.strip(), raison=v.raison.strip())
             for v in llm.a_verifier
@@ -51,4 +64,7 @@ def construire_rapport(demande: AnalyzeRequest, llm: AnalyseLlm, modele: str, du
         modele=modele,
         duree_ms=duree_ms,
         avertissement=math_engine.AVERTISSEMENT,
+        mode=mode,
+        repli=repli,
+        fiabilite=fiabilite.evaluer(texte, affirmations, formulations, incoherences, mode),
     )

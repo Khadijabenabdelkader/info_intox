@@ -1,18 +1,24 @@
-"""Schémas de la collection : data/fiches.json est l'unique source de vérité.
+"""Schémas de la collection du musée (collection MongoDB « fiches »).
 
-Chaque fiche porte ses affirmations et ses sources documentaires. Les garde-fous
-ci-dessous sont vérifiés au démarrage : un fichier invalide empêche l'API de démarrer.
+Chaque fiche porte ses affirmations et ses sources documentaires (structure imbriquée).
+Les garde-fous ci-dessous sont vérifiés à la migration et à chaque lecture.
+
+Tous les champs présents dans les données sont conservés et transmis au frontend
+(extra="allow") : lieu, inventaire, thèmes, résumé, illustration… même s'ils ne sont
+pas déclarés ici.
 """
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 TypeSource = Literal["support", "contradiction", "context", "insufficient"]
 
 
 class Source(BaseModel):
     """Document réel, ouvert et vérifié par l'équipe ; extraits copiés mot pour mot."""
+
+    model_config = ConfigDict(extra="allow")
 
     id: str
     affirmation_id: str
@@ -48,6 +54,8 @@ class Source(BaseModel):
 
 
 class AffirmationFiche(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     id: str
     texte: str = Field(min_length=3)
     # Protocole qu'il faudrait réunir pour prouver l'affirmation (texte du musée, pas une source).
@@ -55,6 +63,8 @@ class AffirmationFiche(BaseModel):
 
 
 class Fiche(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     id: str
     titre: str
     annee: int

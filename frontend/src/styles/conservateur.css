@@ -1,0 +1,14 @@
+.vault-verifier {
+  color: var(--color-ivory);
+  font-family: var(--font-ui);
+  background: radial-gradient(ellipse at 95% 4%, #302315 0, transparent 52%), var(--color-ink);
+}
+.vault-verifier :focus-visible { outline: 2px solid #e6ca88; outline-offset: 3px; }
+.vault-verifier .gallery-card {
+  position: relative;
+  background: var(--color-ink-soft);
+  border: 1px solid rgb(201 169 97 / 0.4);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+.vault-verifier .gallery-texture { background: radial-gradient(ellipse at top left, rgb(201 169 97 / 0.04), transparent 55%); }
+.vault-launcher { font-family: var(--font-ui); }

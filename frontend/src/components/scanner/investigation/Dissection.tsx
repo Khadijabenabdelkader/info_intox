@@ -144,7 +144,7 @@ export default function Dissection({ r, a, onChoisir }: Props) {
   return (
     <Chapitre
       id="dossier-dissection"
-      numero="02"
+      numero="03"
       repliable
       code="Analyse de l’affirmation"
       titre={

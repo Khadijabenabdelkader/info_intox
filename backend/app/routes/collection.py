@@ -1,17 +1,24 @@
-"""Routes historiques du musée, conservées à l'identique pour le frontend existant."""
+"""Routes historiques du musée (mêmes adresses et mêmes réponses), servies depuis MongoDB."""
 
 from fastapi import APIRouter, HTTPException
 
 from app.config import settings
 from app.schemas.collection import Demande, Fiche
-from app.services import collection
+from app.services import base_donnees, collection
 
 router = APIRouter(tags=["musée"])
 
 
 @router.get("/sante")
 def sante() -> dict:
-    return {"ok": True, "ia": settings.ia_configuree, "modele": settings.groq_model}
+    base = base_donnees.etat()
+    return {
+        "ok": base["ok"],
+        "ia": settings.ia_configuree and not settings.ia_desactivee,
+        "modele": settings.groq_model,
+        "repli_regles": settings.repli_regles,
+        "base": base,
+    }
 
 
 @router.get("/fiches", response_model=list[Fiche])

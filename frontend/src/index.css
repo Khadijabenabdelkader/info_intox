@@ -5,6 +5,8 @@
    ========================================================================== */
 
 @import "tailwindcss";
+/* Jetons du Conservateur de la Vérité (bouton flottant et dialogue). */
+@import "./styles/module-palette.css";
 
 /* Le hall joue ses animations d'arrivée une fois la porte du coffre ouverte. */
 @custom-variant entree (:root[data-entree="ok"] &);

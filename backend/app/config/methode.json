@@ -1,0 +1,76 @@
+{
+  "version": "1.0.0",
+  "description": "Configuration unique du moteur de fiabilité documentaire (critères, axes, poids, seuils, règles locales). Calcul fait uniquement par le serveur.",
+  "avertissement": "Ce résultat estime la documentation et la forme du texte, pas la probabilité que ses affirmations soient vraies.",
+  "a_priori": { "alpha": 1, "beta": 1 },
+  "seuils": { "bien_documente": 0.65, "peu_documente": 0.4 },
+  "categories": {
+    "bien_documente": "Bien documenté",
+    "a_verifier": "À vérifier",
+    "peu_documente": "Peu documenté"
+  },
+  "criteres": [
+    {
+      "cle": "source",
+      "libelle": "Source identifiable",
+      "question": "Qui l’affirme, et où peut-on le vérifier ?",
+      "si_absent": "Aucune source identifiable : ni étude, ni organisme, ni publication nommée ne permet de remonter à l’origine de cette affirmation."
+    },
+    {
+      "cle": "methode",
+      "libelle": "Méthode expliquée",
+      "question": "Comment le résultat a-t-il été obtenu ?",
+      "si_absent": "La méthode n’est pas expliquée : le texte ne dit pas comment le résultat a été mesuré ou calculé (instrument, protocole, durée, comparaison)."
+    },
+    {
+      "cle": "portee",
+      "libelle": "Portée précisée",
+      "question": "Où, quand et sur quoi l’affirmation s’applique-t-elle ?",
+      "si_absent": "La portée n’est pas délimitée : on ignore dans quelles conditions, sur quel périmètre ou sur combien de cas l’affirmation a été établie."
+    }
+  ],
+  "axes": [
+    { "cle": "source", "libelle": "Source identifiable", "poids": 0.25, "question": "Qui l’affirme, et où peut-on le vérifier ?" },
+    { "cle": "methode", "libelle": "Méthode expliquée", "poids": 0.2, "question": "Comment le résultat a-t-il été obtenu ?" },
+    { "cle": "portee", "libelle": "Portée précisée", "poids": 0.2, "question": "Où, quand et sur combien de cas ?" },
+    { "cle": "ton", "libelle": "Ton mesuré", "poids": 0.15, "question": "Le texte informe-t-il, ou cherche-t-il à frapper ?" },
+    { "cle": "pression", "libelle": "Sans pression émotionnelle", "poids": 0.1, "question": "Le texte pousse-t-il à partager ou à réagir vite ?" },
+    { "cle": "coherence", "libelle": "Cohérence interne", "poids": 0.1, "question": "Le texte se contredit-il ?" }
+  ],
+  "regles": {
+    "absence_max": 2,
+    "phrase_mots_min": 4,
+    "affirmations_max": 8,
+    "extrait_max": 120,
+    "majuscules_lettres_min": 8,
+    "majuscules_ratio": 0.7,
+    "marqueurs_source": ["selon", "d'après", "rapport", "a déclaré", "a annoncé", "a publié", "publié par", "publiée par", "source :", "http", "www."],
+    "marqueurs_methode": ["mesuré", "mesurée", "mesurés", "mesurées", "mesure", "mesures", "capteur", "capteurs", "protocole", "échantillon", "groupe témoin", "comparé", "comparée", "comparaison", "essai", "expérience", "enquête", "sondage", "questionnaire", "répondants", "interrogés", "relevé", "relevés", "observé", "observée", "observés", "observées", "méta-analyse", "randomisé", "randomisée", "étude menée"],
+    "marqueurs_portee": ["dans une classe", "dans une seule classe", "pendant", "durant", "sur une période", "au cours de"],
+    "universel_chiffre_fenetre": 15,
+    "frequences": ["chaque jour", "chaque semaine", "chaque mois", "chaque année", "chaque an", "chaque matin", "chaque soir", "chaque heure", "tous les jours", "tous les mois", "tous les ans", "toutes les semaines", "toutes les heures", "tous les matins", "tous les soirs"],
+    "mois": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    "verbes_affirmation": ["rédui", "augment", "diminu", "baiss", "hauss", "provoqu", "guéri", "élimin", "détrui", "doubl", "tripl", "refroidi", "réchauff", "prouv", "démontr", "multipli", "protèg", "protég", "soign", "permet", "garanti", "amélior", "entraîn", "tue", "sauve"],
+    "sensationnel": ["incroyable", "urgent", "choc", "scandale", "scandaleux", "honteux", "miracle", "miraculeux", "révolutionnaire", "stupéfiant", "hallucinant", "jamais vu", "explosif", "terrifiant", "effrayant", "catastrophique", "sidérant", "exclusif"],
+    "pression": ["partagez", "partage vite", "faites tourner", "avant censure", "avant qu'il ne soit trop tard", "ils ne veulent pas que", "on vous cache", "ouvrez les yeux", "réveillez-vous", "les médias ne vous diront pas", "à diffuser", "diffusez"]
+  },
+  "textes": {
+    "source_vague": "La source reste vague : « {extrait} » ne nomme ni organisme, ni auteur, ni publication que l’on pourrait consulter.",
+    "source_trouvee": "Le texte attribue l’affirmation : « {extrait} ».",
+    "methode_trouvee": "Le texte indique comment le résultat a été obtenu : « {extrait} ».",
+    "portee_trouvee": "Le texte délimite l’affirmation : « {extrait} ».",
+    "ton_mot": "Mot d’emphase : il cherche à frapper plutôt qu’à informer.",
+    "ton_ponctuation": "Ponctuation qui dramatise.",
+    "ton_majuscules": "Phrase écrite en capitales : elle crie au lieu d’informer.",
+    "ton_absence": "Phrase sans mot d’emphase ni ponctuation dramatique.",
+    "ton_ia": "Formulation sensationnaliste relevée par le modèle et retrouvée dans le texte.",
+    "pression_mot": "Pression pour partager ou réagir vite, sans laisser le temps de vérifier.",
+    "pression_absence": "Phrase sans appel à partager ni à réagir dans l’urgence.",
+    "generalisation": "Généralisation : le mot « {mot} » étend l’affirmation sans la délimiter.",
+    "coherence_ia_absence": "Le modèle n’a relevé aucune contradiction interne dans le texte.",
+    "coherence_non_evaluee": "Les règles locales ne savent pas repérer les contradictions : cet axe reste à l’a priori (inconnu).",
+    "resume_regles": "Analyse par règles locales : {n} affirmation{s} repérée{s} automatiquement, citée{s} telle{s} quelle{s}.",
+    "a_verifier_element": "Les affirmations repérées",
+    "a_verifier_raison": "Les règles locales repèrent des indices de forme ; elles ne consultent aucune source extérieure."
+  }
+}

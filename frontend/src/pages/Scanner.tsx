@@ -1,11 +1,14 @@
 import { m } from "framer-motion";
-import { LoaderCircle, ScanSearch, TriangleAlert } from "lucide-react";
+import { Archive, LoaderCircle, ScanSearch, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Protocole from "../components/scanner/Protocole";
+import BandeauMode from "../components/BandeauMode";
 import Investigation from "../components/scanner/investigation/Investigation";
+import { memoriserEnquete } from "../services/enquete";
 import { analyserTexte, ErreurAnalyse, LIMITES, valider } from "../services/analysisApi";
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
+import { archivesApi } from "../services/archivesApi";
 import { surtitre, surtitreBase } from "../styles";
 import type { AnalyzeResponse, Fiche } from "../types";
 import { NOMS, titrePage } from "../textes";
@@ -64,7 +67,7 @@ const champ =
   "w-full rounded-none border bg-onyx-2/70 px-4 py-3 text-os transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-os-3 placeholder:italic focus:bg-onyx-3/85 focus:shadow-[0_0_0_1px_rgb(95_227_255/0.35),0_0_36px_rgb(95_227_255/0.18)] focus:outline-none disabled:opacity-60";
 
 export default function Scanner() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [titre, setTitre] = useState("");
   const [texte, setTexte] = useState("");
   const [ficheId, setFicheId] = useState<string | null>(null);
@@ -95,6 +98,30 @@ export default function Scanner() {
         .catch(() => {});
     return () => requete.current?.abort();
   }, [params]);
+
+  // Analyse archivée : /scanner?analyse=<id> la rouvre depuis les Archives (après une
+  // actualisation, ou depuis un lien), sans relancer l'IA.
+  const analyseId = params.get("analyse");
+  const dejaAffichee = etat.t === "ok" && etat.rapport.analyse_id === analyseId;
+  useEffect(() => {
+    if (!analyseId || dejaAffichee) return;
+    let vivant = true;
+    archivesApi
+      .lire(analyseId)
+      .then((a) => {
+        if (!vivant) return;
+        setTitre(a.titre ?? "");
+        setTexte(a.texte);
+        setFicheId(a.fiche_id);
+        setEtat({ t: "ok", rapport: a.rapport });
+      })
+      .catch(() => {
+        if (vivant) setEtat({ t: "erreur", message: "Cette enquête n’a pas pu être retrouvée dans les archives." });
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [analyseId, dejaAffichee]);
 
   // Durée réelle de l'analyse en cours (aucune étape simulée).
   useEffect(() => {
@@ -131,7 +158,13 @@ export default function Scanner() {
     setMaintenant(Date.now());
     setEtat({ t: "analyse" });
     analyserTexte({ titre, texte, fiche_id: ficheId }, ctrl.signal)
-      .then((rapport) => setEtat({ t: "ok", rapport }))
+      .then((rapport) => {
+        // La salle des défis s'ouvre sur l'invention examinée (identifiants seulement).
+        memoriserEnquete(rapport, ficheId);
+        setEtat({ t: "ok", rapport });
+        // L'adresse garde l'identifiant d'archive : une actualisation retrouve ce rapport.
+        if (rapport.analyse_id) setParams({ analyse: rapport.analyse_id }, { replace: true });
+      })
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setEtat({ t: "erreur", message: err instanceof ErreurAnalyse ? err.message : MESSAGE_HORS_LIGNE });
@@ -144,6 +177,7 @@ export default function Scanner() {
 
   const nouvelle = () => {
     setEtat({ t: "repos" });
+    if (params.get("analyse")) setParams({}, { replace: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => zone.current?.focus(), 400);
   };
@@ -303,6 +337,9 @@ export default function Scanner() {
                 {enCours && <span className="pointer-events-none absolute -inset-1 animate-ping border border-cyan/60" aria-hidden="true" />}
               </m.button>
             </div>
+            <p className="mt-4 text-right text-[0.78rem] text-os-3">
+              Chaque analyse est conservée dans les {NOMS.archives.toLowerCase()} du musée, visibles par tous les visiteurs : n’y soumettez pas de texte personnel.
+            </p>
           </fieldset>
 
           {etat.t === "erreur" && (
@@ -341,6 +378,31 @@ export default function Scanner() {
       </div>
 
       {enCours && <EnqueteEnCours ecoule={ecoule} longueur={texte.trim().length} />}
+      {etat.t === "ok" && (
+        <p
+          role="status"
+          className={`mt-[10vh] flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 pl-4 text-[0.9rem] ${
+            etat.rapport.analyse_id ? "border-cyan/60 text-os-2" : "border-vermillon/70 text-os-2"
+          }`}
+        >
+          <Archive size={14} className={etat.rapport.analyse_id ? "text-cyan-pale" : "text-vermillon"} aria-hidden="true" />
+          {etat.rapport.analyse_id ? (
+            <>
+              Enquête archivée dans les {NOMS.archives.toLowerCase()} du musée.
+              <Link to={`/archives/${encodeURIComponent(etat.rapport.analyse_id)}`} viewTransition className="font-mono text-micro tracking-catalogue text-cyan-pale uppercase hover:underline">
+                Voir dans les archives →
+              </Link>
+            </>
+          ) : (
+            (etat.rapport.archivage ?? "Cette enquête n’a pas été archivée.")
+          )}
+        </p>
+      )}
+      {etat.t === "ok" && (
+        <div className="mt-6">
+          <BandeauMode rapport={etat.rapport} />
+        </div>
+      )}
       {etat.t === "ok" && <Investigation key={etat.rapport.duree_ms + etat.rapport.texte} rapport={etat.rapport} onNouvelle={nouvelle} />}
     </main>
   );

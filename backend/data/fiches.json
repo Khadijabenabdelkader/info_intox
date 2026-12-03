@@ -76,6 +76,138 @@
         "methode": null,
         "portee": null,
         "consulte_le": "2026-12-02"
+      },
+      {
+        "id": "souchier-boullet-fci-double-peau",
+        "affirmation_id": "facade-respirante-8c",
+        "type": "context",
+        "titre": "Façade bioClimatique Intelligente : FCI®",
+        "editeur": "Souchier Boullet — page commerciale du fabricant de la solution FCI®",
+        "url": "https://www.souchier-boullet.com/prescription/prescription-gestion-energetique/facade-bioclimatique-intelligente-fci/",
+        "date_publication": "2025-02-27",
+        "langue": "fr",
+        "extraits": [
+          "la façade double peau a pour fonction la régulation thermique du bâtiment",
+          "Par rapport aux rayonnements solaires, elle évite les surchauffes d’été et limite le recours à la climatisation",
+          "Évite les surchauffes d’été en limitant l’action du rayonnement direct du soleil"
+        ],
+        "etablit": "Le principe de la façade double peau : un espace tampon vitré devant la façade, présenté comme un moyen de limiter les surchauffes d'été et le recours à la climatisation.",
+        "n_etablit_pas": "Aucune mesure : la page ne donne ni chiffre, ni protocole, ni bâtiment mesuré, et rien sur une baisse de 8 °C dans des salles de classe. C'est la page commerciale d'une entreprise qui vend cette solution, et le long passage entre guillemets n'est attribué à aucun auteur. Elle décrit aussi une double peau vitrée, un principe voisin mais différent de la façade à lames du musée.",
+        "directe": false,
+        "methode": null,
+        "portee": null,
+        "consulte_le": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "vaccin-arnm",
+    "titre": "Le vaccin à ARNm",
+    "lieu": "Laboratoires et hôpitaux du monde entier",
+    "annee": 2020,
+    "inventaire": "TV-2020-01",
+    "themes": [
+      "Science et médecine"
+    ],
+    "resume": "Un vaccin qui donne aux cellules la recette d'une protéine du virus, conçu et testé en moins d'un an.",
+    "illustration": "vaccin",
+    "fictif": false,
+    "invention_2046": [
+      "Projection imaginée pour le musée : en 2046, la même technique permet de concevoir en quelques semaines un vaccin contre un virus nouveau."
+    ],
+    "existe_deja": [
+      "Fin 2020, le premier vaccin à ARNm contre la Covid-19 a été testé dans un essai clinique contre placebo, auprès de plus de 43 000 personnes, avant d'être autorisé."
+    ],
+    "promesse": "Le vaccin à ARNm BNT162b2 a été efficace à 95 % contre la Covid-19 dans un grand essai clinique.",
+    "objet": "ce vaccin",
+    "affirmations": [
+      {
+        "id": "vaccin-arnm-95",
+        "texte": "Le vaccin à ARNm BNT162b2 a été efficace à 95 % contre la Covid-19 dans un grand essai clinique.",
+        "preuve_attendue": [
+          "Un essai randomisé comparant des personnes vaccinées et des personnes ayant reçu un placebo, sur la même période.",
+          "Le nombre de participants dans chaque groupe et le nombre de cas de Covid-19 dans chacun.",
+          "Une publication identifiable qui présente ces résultats."
+        ]
+      },
+      {
+        "id": "vaccin-arnm-100",
+        "texte": "Ce vaccin protège 100 % des personnes vaccinées.",
+        "preuve_attendue": [
+          "Un essai où aucun cas de Covid-19 n'apparaît dans le groupe vacciné."
+        ]
+      },
+      {
+        "id": "vaccin-arnm-transmission",
+        "texte": "Ce vaccin empêche toute transmission du virus.",
+        "preuve_attendue": [
+          "Une étude qui mesure la transmission du virus entre personnes vaccinées et leur entourage, pas seulement les cas de maladie."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "polack-2020-nejm-efficacite",
+        "affirmation_id": "vaccin-arnm-95",
+        "type": "support",
+        "titre": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine",
+        "editeur": "Fernando P. Polack, Stephen J. Thomas, Nicholas Kitchin et al. — The New England Journal of Medicine 383(27), 2603-2615 (doi:10.1056/NEJMoa2034577)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181/",
+        "date_publication": "2020-12-10",
+        "langue": "en",
+        "extraits": [
+          "placebo-controlled, observer-blinded, pivotal efficacy trial",
+          "persons 16 years of age or older in a 1:1 ratio to receive two doses, 21 days apart",
+          "21,720 with BNT162b2 and 21,728 with placebo",
+          "BNT162b2 was 95% effective in preventing Covid-19"
+        ],
+        "etablit": "Un essai randomisé contre placebo, en aveugle, a mesuré une efficacité de 95 % contre la Covid-19, en comparant 21 720 personnes vaccinées et 21 728 ayant reçu un placebo.",
+        "n_etablit_pas": "L'essai porte sur des personnes de 16 ans et plus, avec un suivi médian d'environ deux mois : il ne dit rien de la durée de la protection ni de la transmission.",
+        "directe": true,
+        "methode": "placebo-controlled, observer-blinded, pivotal efficacy trial",
+        "portee": "21,720 with BNT162b2 and 21,728 with placebo",
+        "consulte_le": "2026-12-02"
+      },
+      {
+        "id": "polack-2020-nejm-pas-100",
+        "affirmation_id": "vaccin-arnm-100",
+        "type": "contradiction",
+        "titre": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine",
+        "editeur": "Fernando P. Polack, Stephen J. Thomas, Nicholas Kitchin et al. — The New England Journal of Medicine 383(27), 2603-2615 (doi:10.1056/NEJMoa2034577)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181/",
+        "date_publication": "2020-12-10",
+        "langue": "en",
+        "extraits": [
+          "placebo-controlled, observer-blinded, pivotal efficacy trial",
+          "21,720 with BNT162b2 and 21,728 with placebo",
+          "There were 8 cases of Covid-19 with onset at least 7 days after the second dose",
+          "BNT162b2 was 95% effective in preventing Covid-19"
+        ],
+        "etablit": "Des cas de Covid-19 sont survenus chez des personnes vaccinées (8 cas) : l'efficacité mesurée est de 95 %, pas de 100 %.",
+        "n_etablit_pas": "Une efficacité de 95 % reste très élevée : la source contredit le « 100 % », pas l'efficacité du vaccin.",
+        "directe": true,
+        "methode": "placebo-controlled, observer-blinded, pivotal efficacy trial",
+        "portee": "21,720 with BNT162b2 and 21,728 with placebo",
+        "consulte_le": "2026-12-02"
+      },
+      {
+        "id": "polack-2020-nejm-transmission",
+        "affirmation_id": "vaccin-arnm-transmission",
+        "type": "insufficient",
+        "titre": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine",
+        "editeur": "Fernando P. Polack, Stephen J. Thomas, Nicholas Kitchin et al. — The New England Journal of Medicine 383(27), 2603-2615 (doi:10.1056/NEJMoa2034577)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181/",
+        "date_publication": "2020-12-10",
+        "langue": "en",
+        "extraits": [
+          "BNT162b2 was 95% effective in preventing Covid-19"
+        ],
+        "etablit": "Le vaccin réduit fortement les cas de Covid-19 chez les personnes vaccinées.",
+        "n_etablit_pas": "L'essai compte des malades, il ne mesure pas la transmission du virus à l'entourage : il ne permet ni de confirmer ni de contredire cette affirmation.",
+        "directe": false,
+        "methode": null,
+        "portee": null,
+        "consulte_le": "2026-12-02"
       }
     ]
   }

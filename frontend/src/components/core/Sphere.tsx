@@ -15,13 +15,16 @@ function Coquille() {
           void main() {
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             vNormale = normalize(normalMatrix * normal);
-            vVue = normalize(-mv.xyz);
+            // Normalisation sûre : si la caméra coïncide avec le sommet, -mv.xyz est nul
+            // et normalize() diviserait par zéro. Résultat identique dans tous les autres cas.
+            vVue = -mv.xyz * inversesqrt(max(dot(mv.xyz, mv.xyz), 1e-12));
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: /* glsl */ `
           uniform vec3 couleur; varying vec3 vNormale; varying vec3 vVue;
           void main() {
-            float f = pow(1.0 - abs(dot(vNormale, vVue)), 2.6);
+            // pow() n'est pas défini pour une base négative : l'arrondi peut porter |dot| au-delà de 1.
+            float f = pow(clamp(1.0 - abs(dot(vNormale, vVue)), 0.0, 1.0), 2.6);
             gl_FragColor = vec4(couleur * (0.12 + f * 1.5), 0.06 + f * 0.85);
           }`,
         transparent: true,

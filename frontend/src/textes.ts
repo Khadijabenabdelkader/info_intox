@@ -5,12 +5,11 @@
  */
 
 export const NOMS = {
-  site: "TIME VAULT 2046",
+  site: "VériFutur",
   coeur: "Le Cœur de l’Humanité",
   musee: "Le Musée",
   archives: "Archives",
   analyseur: "Analyseur de vérité",
-  carte: "Carte des preuves",
   defi: "Défi",
 } as const;
 

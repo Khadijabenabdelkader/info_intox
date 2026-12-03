@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Ambiance from "./components/Ambiance";
 import Entete from "./components/Entete";
 import Intro from "./components/Intro";
@@ -9,9 +9,16 @@ import Home from "./pages/Home";
 import Perdu from "./pages/Perdu";
 import Salle from "./pages/Salle";
 import Scanner from "./pages/Scanner";
-import EvidenceMap from "./pages/EvidenceMap";
 import Musee from "./pages/Musee";
 import Challenge from "./pages/Challenge";
+import Archives from "./pages/Archives";
+import ConservateurButton from "./components/ConservateurButton";
+
+/** /challenge → /defi, avec la même sélection (?fiche=…&affirmation=…). */
+function VersDefi() {
+  const { search } = useLocation();
+  return <Navigate to={`/defi${search}`} replace />;
+}
 
 const CLE_ENTREE = "tv2046-entree";
 
@@ -51,13 +58,14 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/musee" element={<Musee />} />
         <Route path="/scanner" element={<Scanner />} />
-        <Route path="/challenge" element={<Challenge />} />
-        <Route path="/preuves" element={<EvidenceMap />} />
-        <Route path="/preuves/:id" element={<EvidenceMap />} />
+        <Route path="/defi" element={<Challenge />} />
+        {/* Ancienne adresse de la salle des défis : redirigée, paramètres conservés. */}
+        <Route path="/challenge" element={<VersDefi />} />
+        <Route path="/archives" element={<Archives />} />
+        <Route path="/archives/:id" element={<Archives />} />
         <Route path="/salle/:id" element={<Salle />} />
         <Route path="*" element={<Perdu />} />
       </Routes>
-      {intro && <Intro onFin={entrer} />}
-    </>
-  );
+<ConservateurButton />
+      {intro && <Intro onFin={entrer} />}    </>);
 }

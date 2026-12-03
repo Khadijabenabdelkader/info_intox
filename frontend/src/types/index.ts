@@ -7,7 +7,10 @@ export interface AffirmationFiche {
   preuve_attendue: string[];
 }
 
-/** Fiche de la collection (data/fiches.json, unique source de vérité). */
+/**
+ * Fiche de la collection du musée (MongoDB, collection « fiches »).
+ * Les champs facultatifs sont transmis tels qu'ils figurent dans la fiche, quand elle les a.
+ */
 export interface Fiche {
   id: string;
   titre: string;
@@ -15,12 +18,22 @@ export interface Fiche {
   promesse: string;
   affirmations: AffirmationFiche[];
   sources: Source[];
+  lieu?: string;
+  inventaire?: string;
+  themes?: string[];
+  resume?: string;
+  illustration?: unknown;
+  fictif?: boolean;
+  invention_2046?: unknown;
+  existe_deja?: unknown;
+  objet?: unknown;
 }
 
 export interface Sante {
   ok: boolean;
   ia: boolean;
   modele?: string;
+  base?: { ok: boolean; base?: string; fiches?: number; message?: string };
 }
 
 export type * from "./analysis";

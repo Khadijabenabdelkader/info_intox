@@ -2,7 +2,7 @@ import { AnimatePresence, m, MotionConfig } from "framer-motion";
 import { ArrowRight, Eye, Landmark, Microscope, Monitor, Rocket, Satellite, ScanSearch, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { INVENTIONS, type IdInvention } from "../components/core/inventions";
+import { ETIQUETTES, INVENTIONS, type IdInvention } from "../components/core/inventions";
 import { COLLECTIONS } from "../components/collections";
 import Scene from "../components/core/Scene";
 import Embleme from "../components/Embleme";
@@ -13,7 +13,7 @@ import { api } from "../services/api";
 import { evidenceApi } from "../services/evidenceApi";
 import { entrer, entrerFleche, entrerTexte, pointAllume, pointEteint, revele, surtitre } from "../styles";
 import type { ResumeEvidence, Sante } from "../types";
-import { ACTIONS, NOMS, titrePage } from "../textes";
+import { ACTIONS, titrePage } from "../textes";
 
 const doux = [0.2, 0.8, 0.2, 1] as const;
 
@@ -39,7 +39,7 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main id="contenu" className="relative z-1">
+      <main id="contenu" className="museum-home relative z-1">
         <Coeur
           selection={selection}
           inspection={inspection}
@@ -49,6 +49,30 @@ export default function Home() {
           compact={compact}
           delai={delai}
         />
+        <nav aria-label="Explorer les collections" className="px-marge">
+          <ul className="flex w-fit max-w-full flex-wrap gap-x-7 gap-y-3 border border-laiton/40 px-4 py-3 sm:px-5">
+            {ETIQUETTES.map((lien) => (
+              <li key={lien.id}>
+                <Link to={lien.vers} viewTransition
+                  className="inline-flex min-h-10 items-center gap-2 font-serif text-xl font-semibold text-os-2 underline-offset-4 hover:text-laiton-clair hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-laiton">
+                  {lien.titre}
+                  <ArrowRight size={13} className="text-laiton" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <section aria-label="Enquête à la une" className="relative px-marge pt-8">
+          <Link to="/salle/facade-respirante" viewTransition
+            className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-laiton/45 border-l-2 border-l-laiton bg-onyx-2/90 px-4 py-3 transition-colors hover:border-laiton hover:bg-onyx-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-laiton sm:px-5">
+            <span className="min-w-0">
+              <span className="block font-mono text-micro tracking-catalogue text-laiton-clair uppercase">Enquête à la une</span>
+              <span className="mt-1 block font-serif text-2xl leading-none text-os">La façade qui respire</span>
+              <span className="mt-2 block text-sm text-os-2">Une baisse de 8 °C dans toutes les classes ?</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="text-laiton transition-transform motion-safe:group-hover:translate-x-1" />
+          </Link>
+        </section>
         <Collections />
         <Manifeste />
         <Laboratoire />
@@ -97,15 +121,15 @@ function Coeur({
   const inv = selection ? INVENTIONS[selection] : null;
 
   return (
-    <section className="relative min-h-[128svh] overflow-hidden lg:min-h-svh" aria-labelledby="titre-core">
+    <section className="relative min-h-[max(118svh,54rem)] overflow-hidden lg:min-h-svh" aria-labelledby="titre-core">
       {/* Halo central et horizon holographique */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute top-[42%] left-1/2 size-[70vmin] -translate-1/2 rounded-full bg-[radial-gradient(circle,rgb(95_227_255/0.16),transparent_65%)] lg:left-[62%]" />
-        <div className="absolute inset-x-0 bottom-0 h-[38%] mask-[linear-gradient(to_top,#000_20%,transparent)] bg-[linear-gradient(rgb(95_227_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(95_227_255/0.07)_1px,transparent_1px)] bg-size-[64px_64px] transform-[perspective(700px)_rotateX(62deg)] origin-bottom" />
+        <div className="absolute inset-x-0 bottom-0 h-[38%] mask-[linear-gradient(to_bottom,transparent,#000_45%,#000_72%,transparent)] bg-[linear-gradient(rgb(95_227_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(95_227_255/0.07)_1px,transparent_1px)] bg-size-[64px_64px] transform-[perspective(700px)_rotateX(62deg)] origin-bottom" />
       </div>
 
       {/* La scène 3D */}
-      <div className="absolute inset-x-0 top-[62svh] bottom-0 lg:inset-y-0 lg:top-0 lg:right-0 lg:left-[30%]">
+      <div className="absolute inset-x-0 top-[max(30rem,52svh)] bottom-0 lg:inset-y-0 lg:top-0 lg:right-0 lg:left-[30%]">
         <Scene
           selection={selection}
           inspection={inspection}
@@ -117,32 +141,26 @@ function Coeur({
       </div>
 
       {/* Le titre */}
-      <div className="pointer-events-none relative z-10 flex min-h-svh flex-col px-marge pt-28 pb-10 lg:w-[52%] lg:justify-center lg:pt-24">
-        <m.p {...apparition(0)} className="flex items-center gap-3 font-mono text-micro tracking-[0.3em] text-cyan uppercase">
-          <span className="h-px w-10 bg-cyan" aria-hidden="true" />
-          {NOMS.site} · Musée des réussites humaines
-        </m.p>
-        <h1 id="titre-core" className="mt-6 font-serif text-[clamp(3.4rem,9vw,9.5rem)]/[0.86] tracking-[-0.035em]">
+      <div className="pointer-events-none relative z-10 flex flex-col px-marge pt-28 pb-6 lg:min-h-svh lg:w-[52%] lg:justify-center lg:pt-24">
+        <h1 id="titre-core" className="mt-6 font-serif text-[clamp(2.9rem,7vw,7.25rem)]/[0.92] font-medium tracking-[-0.045em]">
           <m.span {...apparition(1)} className="block">
             Le Cœur de
           </m.span>
           <m.span
             {...apparition(2)}
-            className="block bg-[linear-gradient(100deg,#f8e2ad_10%,#d6ad5f_45%,#8a6a2f_60%,#f1d08c_80%)] bg-clip-text pl-[0.6em] text-transparent italic"
+            className="block bg-[linear-gradient(100deg,#f8e2ad_10%,#d6ad5f_45%,#8a6a2f_60%,#f1d08c_80%)] bg-clip-text pl-[0.15em] text-transparent italic sm:pl-[0.35em]"
           >
             l’Humanité
           </m.span>
         </h1>
         <m.p {...apparition(3)} className="mt-7 max-w-md font-serif text-[clamp(1.3rem,2vw,1.75rem)]/[1.3] text-os-2">
-          Un musée des réussites humaines.
-          <br />
-          <span className="text-os">Un avenir bâti sur la preuve.</span>
+          Découvrez les inventions de 2046 et décidez ce que les preuves permettent d’affirmer.
         </m.p>
-        <m.div {...apparition(4)} className="pointer-events-auto mt-10 flex flex-wrap gap-4">
+        <m.div {...apparition(4)} className="pointer-events-auto mt-7 flex flex-wrap gap-3">
           <Link
             to="/musee"
             viewTransition
-            className="group inline-flex items-center gap-3 bg-[linear-gradient(100deg,#f8e2ad,#d6ad5f)] px-6 py-4 font-mono text-[0.74rem] font-medium tracking-etiquette text-onyx uppercase shadow-[0_0_40px_rgb(214_173_95/0.3)] transition-[box-shadow,translate] duration-500 ease-doux hover:-translate-y-0.5 hover:shadow-[0_0_60px_rgb(214_173_95/0.5)]"
+            className="group inline-flex items-center gap-3 bg-[linear-gradient(100deg,#f8e2ad,#d6ad5f)] px-6 py-4 font-serif text-xl font-semibold leading-tight text-onyx normal-case shadow-[0_0_40px_rgb(214_173_95/0.3)] transition-[box-shadow,translate] duration-500 ease-doux hover:-translate-y-0.5 hover:shadow-[0_0_60px_rgb(214_173_95/0.5)]"
           >
             {ACTIONS.explorer}
             <ArrowRight size={15} className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
@@ -150,7 +168,7 @@ function Coeur({
           <Link
             to="/scanner"
             viewTransition
-            className="group inline-flex items-center gap-3 border border-cyan/60 bg-onyx/40 px-6 py-4 font-mono text-[0.74rem] font-medium tracking-etiquette text-cyan-pale uppercase backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-500 hover:border-cyan hover:bg-cyan/10 hover:shadow-[0_0_40px_rgb(95_227_255/0.25)]"
+            className="group inline-flex items-center gap-3 border border-cyan/60 bg-onyx/40 px-6 py-4 font-serif text-xl font-semibold leading-tight text-cyan-pale normal-case backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-500 hover:border-cyan hover:bg-cyan/10 hover:shadow-[0_0_40px_rgb(95_227_255/0.25)]"
           >
             <ScanSearch size={15} className="transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
             {ACTIONS.examiner}
@@ -401,7 +419,7 @@ function Sortie() {
         reste <em className="text-laiton-clair">à inventer.</em>
       </p>
       <div className="mt-[10vh] flex flex-wrap justify-between gap-6 border-t border-trait pt-5 font-mono text-micro tracking-catalogue text-os-3 uppercase">
-        <p>TIME VAULT 2046 · Musée des réussites extraordinaires de l’Humanité</p>
+        <p>VériFutur 2046 · Musée des réussites extraordinaires de l’Humanité</p>
         <p>
           {sante === null && "Liaison avec le coffre…"}
           {sante === "hors-ligne" && (

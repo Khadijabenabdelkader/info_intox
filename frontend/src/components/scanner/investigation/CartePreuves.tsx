@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { Affirmation, AnalyzeResponse } from "../../../types";
+import GrapheRelations from "../../evidence/GrapheRelations";
 import Chapitre, { SelecteurPieces } from "./Chapitre";
 import DossierMusee from "./DossierMusee";
-import { incoherencesDuTexte, indicesDe, numeroAff, RELATIONS, type Indice, type Relation } from "./derive";
+import type { DossierDe } from "./dossiers";
+import { incoherencesDuTexte, indicesDe, numeroAff, position, RELATIONS, sansDoublons, type Indice, type Relation } from "./derive";
 
 // Géométrie de la constellation (unités du viewBox).
 const W = 1000;
@@ -67,10 +69,13 @@ function Fiche({ ind }: { ind: Indice | undefined }) {
 interface Props {
   r: AnalyzeResponse;
   a: Affirmation | null;
+  dossierDe: DossierDe;
   onChoisir: (id: number) => void;
 }
 
-export default function CartePreuves({ r, a, onChoisir }: Props) {
+export default function CartePreuves({ r, a, dossierDe, onChoisir }: Props) {
+  const dossier = a ? dossierDe(a.id) : null;
+  const [sourceChoisie, setSourceChoisie] = useState<string | null>(null);
   const indices = a ? indicesDe(a, r) : [];
   const [choix, setChoix] = useState<string | null>(null);
   const [survol, setSurvol] = useState<string | null>(null);
@@ -81,9 +86,9 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
   return (
     <Chapitre
       id="dossier-preuves"
-      numero="03"
+      numero="04"
       repliable
-      code="Analyse des preuves"
+      code="Enquête visuelle"
       titre={
         <>
           Les preuves <em className="text-laiton-clair">du texte</em>
@@ -216,6 +221,28 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
 
           <DossierMusee lien={r.preuves?.find((p) => p.affirmation_id === a.id)} />
 
+          {/* Les sources réelles du dossier, reliées à l'affirmation */}
+          {dossier?.etat === "charge" && (
+            <p className="mt-8 animate-clignote font-mono text-micro tracking-catalogue text-os-3 uppercase">Ouverture du dossier de sources…</p>
+          )}
+          {dossier?.etat === "erreur" && (
+            <p className="mt-8 text-[0.95rem] text-vermillon">Le dossier de sources n’a pas pu être chargé : le graphe des sources est indisponible.</p>
+          )}
+          {dossier?.carte && dossier.carte.sources.length > 0 && (
+            <div className="mt-12">
+              <p className="mb-2 font-mono text-micro tracking-catalogue text-laiton uppercase">
+                Graphe des sources · cliquez l’affirmation pour voir ses sources, une source pour son détail
+              </p>
+              <GrapheRelations
+                key={`${a.id}-${dossier.carte.affirmation.id}`}
+                carte={dossier.carte}
+                choisie={sourceChoisie}
+                onChoisir={setSourceChoisie}
+                lienDetail={`/preuves/${encodeURIComponent(dossier.lien.affirmation_reference_id)}`}
+              />
+            </div>
+          )}
+
           {duTexte.length > 0 && (
             <div className="mt-12 border-t border-dashed border-vermillon/40 pt-5">
               <p className="font-mono text-micro tracking-catalogue text-vermillon uppercase">
@@ -225,8 +252,8 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
                 {duTexte.map((inc, i) => (
                   <li key={i} className="text-[0.95rem] text-os-2">
                     {inc.description}
-                    {inc.passages.map((p) => (
-                      <span key={p.debut} className="ml-2 font-serif text-os italic">
+                    {sansDoublons(inc.passages.map((p) => ({ passage: p }))).map(({ passage: p }) => (
+                      <span key={position(p)} className="ml-2 font-serif text-os italic">
                         « {p.texte} »
                       </span>
                     ))}

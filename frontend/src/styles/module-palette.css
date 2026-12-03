@@ -1,0 +1,15 @@
+/* Palette du Conservateur de la Vérité (reprise de la branche dev d'info_intox).
+   Jetons ajoutés seulement : aucun jeton existant de TIME VAULT 2046 n'est redéfini. */
+@theme {
+  --color-ink: #0e0d0b;
+  --color-ink-soft: #15130f;
+  --color-gold: #c9a961;
+  --color-gold-light: #e8d5a3;
+  --color-ivory: #f4efe6;
+  /* Serif déjà chargée par le site (index.html) : aucune police supplémentaire. */
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-ui: "Inter Tight", system-ui, "Segoe UI", sans-serif;
+}
+:root {
+  --glow-gold: 0 0 24px rgb(201 169 97 / 0.25);
+}

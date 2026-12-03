@@ -1,0 +1,30 @@
+# Déploiement du backend TIME VAULT 2046 sur Render (Blueprint).
+# Aucun secret dans ce fichier : les variables marquées « sync: false » se saisissent dans le
+# tableau de bord Render (Environment), jamais dans Git.
+services:
+  - type: web
+    name: time-vault-2046-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /sante
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: VeriFutur
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_MODEL_DEFIS
+        value: openai/gpt-oss-20b
+      # Si Groq échoue : analyse par les règles locales (le rapport l'indique).
+      - key: REPLI_REGLES
+        value: "1"
+      # Adresse du site Vercel en production (les *.vercel.app sont déjà autorisées par le code).
+      - key: ORIGINES_AUTORISEES
+        sync: false

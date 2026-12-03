@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.config import settings
 from app.main import app
 from app.schemas.analysis import AnalyseLlm
 from app.schemas.evidence import Source
@@ -160,7 +161,7 @@ def test_chargeur_refuse_un_id_de_source_en_double(tmp_path):
 
 
 def test_chargeur_accepte_le_fichier_reel():
-    assert collection.charger(collection.settings.data_dir / "fiches.json").fiches[0].id == "facade-respirante"
+    assert collection.charger(settings.data_dir / "fiches.json").fiches[0].id == "facade-respirante"
 
 
 # --------------------------------------------------------------------------- rattachement au Truth Scanner

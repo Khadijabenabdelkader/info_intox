@@ -3,29 +3,33 @@ import type { AnalyzeResponse } from "../../../types";
 import CartePreuves from "./CartePreuves";
 import Dissection from "./Dissection";
 import Evaluation from "./Evaluation";
-import Ouverture from "./Ouverture";
+import { useDossiers } from "./dossiers";
+import Pieces from "./Pieces";
+import SalleExamen from "./SalleExamen";
 import Verdict from "./Verdict";
 import Vides from "./Vides";
 import { numeroAff, statutAffirmation, TEINTE } from "./derive";
 
 const CHAPITRES = [
-  { id: "dossier-ouverture", n: "01", nom: "Ouverture" },
-  { id: "dossier-dissection", n: "02", nom: "Dissection" },
-  { id: "dossier-preuves", n: "03", nom: "Preuves" },
-  { id: "dossier-evaluation", n: "04", nom: "Évaluation" },
-  { id: "dossier-vides", n: "05", nom: "Les vides" },
-  { id: "dossier-verdict", n: "06", nom: "Verdict" },
+  { id: "dossier-ouverture", n: "01", nom: "Salle d’examen" },
+  { id: "dossier-pieces", n: "02", nom: "Pièces" },
+  { id: "dossier-dissection", n: "03", nom: "Dissection" },
+  { id: "dossier-preuves", n: "04", nom: "Enquête visuelle" },
+  { id: "dossier-evaluation", n: "05", nom: "Niveau de preuve" },
+  { id: "dossier-vides", n: "06", nom: "À vérifier" },
+  { id: "dossier-verdict", n: "07", nom: "Mémoire" },
 ];
 
 /**
- * Rapport d'investigation : six chapitres qui racontent l'analyse, de l'ouverture du
- * dossier au verdict. Toutes les données viennent de POST /api/analyze.
+ * Rapport d'investigation : sept chapitres, de l'entrée dans la salle d'examen à la
+ * mémoire de l'enquête. Toutes les données viennent de POST /api/analyze.
  */
 export default function Investigation({ rapport: r, onNouvelle }: { rapport: AnalyzeResponse; onNouvelle: () => void }) {
   const [choisie, setChoisie] = useState<number | null>(r.affirmations[0]?.id ?? null);
   const [chapitre, setChapitre] = useState(CHAPITRES[0].id);
   const a = r.affirmations.find((x) => x.id === choisie) ?? null;
   const rang = CHAPITRES.findIndex((c) => c.id === chapitre);
+  const dossierDe = useDossiers(r.preuves);
 
   // Le chapitre lu est celui qui traverse le milieu de l'écran.
   useEffect(() => {
@@ -103,12 +107,13 @@ export default function Investigation({ rapport: r, onNouvelle }: { rapport: Ana
       </nav>
 
       <div className="min-w-0">
-        <Ouverture r={r} choisie={choisie} onChoisir={setChoisie} />
+        <SalleExamen r={r} choisie={choisie} onChoisir={setChoisie} />
+        <Pieces r={r} dossierDe={dossierDe} onChoisir={setChoisie} />
         <Dissection r={r} a={a} onChoisir={setChoisie} />
-        <CartePreuves r={r} a={a} onChoisir={setChoisie} />
-        <Evaluation r={r} a={a} onChoisir={setChoisie} />
-        <Vides r={r} />
-        <Verdict r={r} onNouvelle={onNouvelle} />
+        <CartePreuves r={r} a={a} dossierDe={dossierDe} onChoisir={setChoisie} />
+        <Evaluation r={r} a={a} dossierDe={dossierDe} onChoisir={setChoisie} />
+        <Vides r={r} dossierDe={dossierDe} />
+        <Verdict r={r} dossierDe={dossierDe} onNouvelle={onNouvelle} />
       </div>
     </section>
   );

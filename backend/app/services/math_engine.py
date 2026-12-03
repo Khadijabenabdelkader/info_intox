@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from app.config.methode import METHODE
 from app.schemas.analysis import (
     AffirmationLlm,
     Critere,
@@ -41,28 +42,9 @@ class DefinitionCritere:
     si_absent: str
 
 
-CRITERES: tuple[DefinitionCritere, ...] = (
-    DefinitionCritere(
-        "source",
-        "Source identifiable",
-        "Qui l’affirme, et où peut-on le vérifier ?",
-        "Aucune source identifiable : ni étude, ni organisme, ni publication nommée ne permet "
-        "de remonter à l’origine de cette affirmation.",
-    ),
-    DefinitionCritere(
-        "methode",
-        "Méthode expliquée",
-        "Comment le résultat a-t-il été obtenu ?",
-        "La méthode n’est pas expliquée : le texte ne dit pas comment le résultat a été mesuré "
-        "ou calculé (instrument, protocole, durée, comparaison).",
-    ),
-    DefinitionCritere(
-        "portee",
-        "Portée précisée",
-        "Où, quand et sur quoi l’affirmation s’applique-t-elle ?",
-        "La portée n’est pas délimitée : on ignore dans quelles conditions, sur quel périmètre "
-        "ou sur combien de cas l’affirmation a été établie.",
-    ),
+# Libellés et explications partagés avec le navigateur (app/config/methode.json).
+CRITERES: tuple[DefinitionCritere, ...] = tuple(
+    DefinitionCritere(c["cle"], c["libelle"], c["question"], c["si_absent"]) for c in METHODE["criteres"]
 )
 
 # Quantificateurs universels : ils étendent une affirmation au lieu de la délimiter.
@@ -92,6 +74,8 @@ def evaluer(affirmation: AffirmationLlm, passage_affirmation: Passage, texte: st
 
         if not (indice.present and indice.extrait):
             explication = d.si_absent
+            if indice.remarque:
+                explication += f" {indice.remarque}"
             mot = generalisation(passage_affirmation.texte) if d.cle == "portee" else None
             if mot:
                 explication += f" Le mot « {mot} » étend l’affirmation sans la délimiter."

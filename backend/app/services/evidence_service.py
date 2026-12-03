@@ -1,6 +1,6 @@
 """Evidence Map : sources des fiches, rattachement aux affirmations, synthèse.
 
-Les sources sont un champ de chaque fiche (data/fiches.json, via le chargeur unique
+Les sources sont un champ de chaque fiche (collection MongoDB « fiches », via le module d'accès unique
 app.services.collection). Le backend les retrouve par l'identifiant de la fiche.
 
 Lien entre une affirmation extraite par le Truth Scanner et une affirmation de fiche :
@@ -160,18 +160,21 @@ def carte(identifiant: str) -> EvidenceMap | None:
 
 
 def resumes() -> list[ResumeEvidence]:
-    """Un dossier par fiche qui possède des affirmations (identifiant = id de la fiche)."""
+    """Un dossier par affirmation, dans l'ordre des fiches.
+
+    La première affirmation d'une fiche reste son affirmation principale et garde
+    l'identifiant de la fiche (contrat historique : /preuves/{id de fiche}). Les affirmations
+    suivantes sont publiées sous leur propre identifiant, que /api/evidence/{id} résout aussi.
+    """
     res = []
     for f in collection.toutes():
-        if not f.affirmations:
-            continue
-        a = f.affirmations[0]
-        sources = sources_de(f, a.id)
-        ev = evaluer_preuves(sources)
-        res.append(ResumeEvidence(
-            id=f.id, fiche_id=f.id, enonce=a.texte, repartition=_repartition(sources),
-            statut=ev.statut, statut_libelle=ev.statut_libelle, libelle=ev.libelle,
-        ))
+        for rang, a in enumerate(f.affirmations):
+            sources = sources_de(f, a.id)
+            ev = evaluer_preuves(sources)
+            res.append(ResumeEvidence(
+                id=f.id if rang == 0 else a.id, fiche_id=f.id, enonce=a.texte, repartition=_repartition(sources),
+                statut=ev.statut, statut_libelle=ev.statut_libelle, libelle=ev.libelle,
+            ))
     return res
 
 

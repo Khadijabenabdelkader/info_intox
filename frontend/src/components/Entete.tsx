@@ -13,9 +13,9 @@ function heureDuCoffre() {
 
 const LIENS = [
   { vers: "/musee", nom: NOMS.musee, sous: "La galerie des pièces" },
-  { vers: "/preuves", nom: NOMS.archives, sous: NOMS.carte },
+  { vers: "/archives", nom: NOMS.archives, sous: "Les enquêtes sauvegardées" },
   { vers: "/scanner", nom: NOMS.analyseur, sous: "Le laboratoire" },
-  { vers: "/challenge", nom: NOMS.defi, sous: "Salle en préparation" },
+  { vers: "/defi", nom: NOMS.defi, sous: "L’épreuve des preuves" },
 ];
 
 /** Lien de navigation : un filet lumineux se déroule sous le lien survolé ou actif. */
@@ -52,8 +52,7 @@ export default function Entete() {
             className="relative size-[0.7rem] self-center rounded-full border border-cyan shadow-[0_0_12px_rgb(95_227_255/0.6)] after:absolute after:inset-0.5 after:rounded-full after:bg-cyan after:transition-transform after:duration-600 after:ease-doux group-hover/marque:after:scale-30"
             aria-hidden="true"
           />
-          <span>Time Vault</span>
-          <em className="font-serif text-[1.35rem]/none tracking-normal text-laiton-clair normal-case italic">2046</em>
+          <span>VériFutur</span>
         </Link>
 
         <nav className="hidden gap-8 lg:flex" aria-label="Navigation principale">

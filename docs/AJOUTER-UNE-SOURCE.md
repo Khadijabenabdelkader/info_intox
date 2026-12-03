@@ -1,8 +1,11 @@
 # Ajouter une source à une fiche
 
-Les sources de l’Evidence Map vivent dans **`backend/data/fiches.json`**, l’unique source de
-vérité de la collection : chaque fiche porte ses `affirmations` et ses `sources`. Le backend
-retrouve les documents d’une affirmation grâce à l’identifiant de sa fiche.
+Le catalogue du musée vit dans **MongoDB Atlas** (base `VeriFutur`, collection `fiches`) : chaque
+fiche porte ses `affirmations` et ses `sources`. L’application lit uniquement MongoDB.
+
+**`backend/data/fiches.json`** est le fichier de travail de l’équipe : on y ajoute les sources,
+puis le script de migration les valide et les envoie dans MongoDB (§ 4, étape 7). Modifier le
+fichier seul ne change rien sur le site tant que la migration n’a pas été relancée.
 
 > **Règle absolue : aucune source inventée.** On n’ajoute une source qu’après avoir ouvert la
 > page soi-même. Chaque extrait est copié **mot pour mot** depuis cette page. Un résumé, une
@@ -146,14 +149,20 @@ Le backend refuse de démarrer (erreur de validation explicite) si :
 6. **Ajouter** l’objet dans `sources` de la bonne fiche, avec le bon `affirmation_id`.
    Si l’affirmation n’existe pas encore, ajoutez-la dans `affirmations` (`id`, `texte`,
    et `preuve_attendue` : ce qu’il faudrait mesurer pour la prouver).
-7. **Relancer le backend** — le fichier n’est lu qu’au démarrage :
+7. **Envoyer la fiche dans MongoDB** avec le script de migration : d’abord en simulation, qui
+   valide tout le fichier sans rien écrire, puis pour de vrai :
 
    ```bash
    cd backend
-   .venv\Scripts\python -m uvicorn main:app --reload --env-file .env
+   .venv\Scripts\python scripts\migrer_fiches.py              # simulation
+   .venv\Scripts\python scripts\migrer_fiches.py --appliquer  # écriture (upsert par id)
    ```
 
-   Si une règle est violée, le démarrage échoue avec un message qui nomme la source fautive.
+   Si une règle est violée, rien n’est écrit et le message nomme la source fautive. Une fiche
+   déjà présente dans MongoDB et différente du fichier est signalée comme « conflit » et n’est
+   pas modifiée : relancez avec `--appliquer --ecraser` pour la remplacer par la version du
+   fichier. Aucune fiche n’est jamais supprimée par le script. Le site sert la nouvelle version
+   aussitôt, sans redémarrage.
 8. **Lancer les tests** :
 
    ```bash

@@ -178,7 +178,6 @@ export default function Musee() {
         )}
       </AnimatePresence>
 
-      {fiches && fiches.length > 0 && <Inventaire fiches={fiches} />}
       <div className="h-[12vh]" />
     </main>
   );
@@ -367,77 +366,3 @@ function FicheOuverte({ fiche: f, rang, dossier, onFermer }: { fiche: Fiche; ran
     </m.div>
   );
 }
-
-/** Colonnes du registre : N°, année, pièce, preuves, flèche. */
-const colonnes = "lg:grid-cols-[7rem_6rem_1fr_9rem_2rem]";
-
-function Inventaire({ fiches }: { fiches: Fiche[] }) {
-  const tries = fiches
-    .map((f, i) => ({ f, n: i + 1 }))
-    .sort((a, b) => a.f.annee - b.f.annee);
-  return (
-    <section
-      className="relative scroll-mt-8 px-marge pt-[18vh] pb-[8vh]"
-      id="inventaire"
-      aria-labelledby="inv-titre"
-    >
-      <header className={`mb-12 flex flex-wrap items-end justify-between gap-8 ${revele}`} data-reveal>
-        <h2 id="inv-titre" className="font-serif text-inventaire">
-          Inventaire <em className="text-laiton-clair">général</em>
-        </h2>
-        <p className={surtitre}>
-          {fiches.length} pièce{fiches.length > 1 ? "s" : ""} conservée{fiches.length > 1 ? "s" : ""} ·
-          classement chronologique
-        </p>
-      </header>
-      <ol className="border-t border-os">
-        <li
-          className={`hidden items-baseline gap-6 border-b border-trait px-2 py-[0.8rem] font-mono text-[0.64rem] tracking-etiquette text-os-3 uppercase lg:grid ${colonnes}`}
-          aria-hidden="true"
-        >
-          <span>N°</span>
-          <span>Année</span>
-          <span>Pièce</span>
-          <span>Preuves</span>
-        </li>
-        {tries.map(({ f, n }, i) => (
-          <li key={f.id} className={revele} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
-            {/* Mobile : grille 3 colonnes sur 3 rangs ; dès lg : une seule ligne de registre */}
-            <Link
-              to={`/salle/${encodeURIComponent(f.id)}`}
-              viewTransition
-              className={`group relative isolate grid grid-cols-[auto_1fr_auto] items-baseline gap-x-6 gap-y-[0.4rem] border-b border-trait px-2 py-[1.4rem] transition-colors duration-400 before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-os before:transition-transform before:duration-550 before:ease-doux hover:text-onyx hover:before:scale-y-100 focus-visible:text-onyx focus-visible:before:scale-y-100 ${colonnes}`}
-            >
-              <span className="col-start-1 row-start-1 font-mono text-xs tracking-widest uppercase lg:col-auto lg:row-auto">
-                TV-{numero(n)}
-              </span>
-              <span className="col-start-2 row-start-1 font-serif text-[1.6rem] lg:col-auto lg:row-auto">
-                {f.annee}
-              </span>
-              <span className="col-span-3 row-start-2 font-serif text-ligne transition-transform duration-600 ease-doux group-hover:translate-x-[0.8rem] lg:col-auto lg:row-auto">
-                {typo(f.titre)}
-              </span>
-              <span
-                className={`col-span-3 row-start-3 font-mono text-xs tracking-widest uppercase lg:col-auto lg:row-auto ${
-                  f.sources.some((s) => s.directe) ? "" : "text-vermillon"
-                }`}
-              >
-                {/* Seules les mesures directes comptent : le contexte ne lève pas le « à prouver ». */}
-                {f.sources.some((s) => s.directe)
-                  ? `${f.sources.filter((s) => s.directe).length} mesure${f.sources.filter((s) => s.directe).length > 1 ? "s" : ""}`
-                  : "À prouver"}
-              </span>
-              <span
-                className="col-start-3 row-start-1 justify-self-end transition-transform duration-600 ease-doux group-hover:translate-x-[-0.3rem] group-hover:-rotate-45 lg:col-auto lg:row-auto"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
