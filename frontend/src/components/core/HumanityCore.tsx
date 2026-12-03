@@ -1,15 +1,13 @@
-import { Environment, Float, Lightformer, Line, OrbitControls } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Hand, Minus, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { useNavigate } from "react-router-dom";
 import * as THREE from "three";
-import { ETIQUETTES, INVENTIONS, type IdInvention } from "./inventions";
+import { INVENTIONS, type IdInvention } from "./inventions";
 import Main from "./Main";
 import SphereMemoire from "./Sphere";
 
 // Centre de la sphère dans le repère des étiquettes (groupe décalé de -0.2 en y).
-const CENTRE_SPHERE: [number, number, number] = [0, 1.58, -0.12];
 const VISEE = new THREE.Vector3(0.25, 0.95, 0);
 const POSITION_INITIALE = new THREE.Vector3(0.4, 2.1, 8.6);
 const DISTANCE_INITIALE = POSITION_INITIALE.distanceTo(VISEE);
@@ -150,7 +148,6 @@ export default function HumanityCore({ selection, inspection, onChoisir, onReini
   const conteneur = useRef<HTMLDivElement>(null);
   const controles = useRef<OrbitControlsImpl | null>(null);
   const [visible, setVisible] = useState(true);
-  const aller = useNavigate();
 
   // Commandes du visiteur
   const [explorer, setExplorer] = useState(!compact); // sur mobile, activé à la demande
@@ -161,17 +158,14 @@ export default function HumanityCore({ selection, inspection, onChoisir, onReini
   const reprise = useRef<number | undefined>(undefined);
 
   // Ancres 3D et éléments DOM associés (étiquettes + infobulle de survol).
-  const ancres = useRef<(THREE.Object3D | null)[]>([]);
-  const elements = useRef<(HTMLElement | null)[]>([]);
   const ancreInfo = useRef<THREE.Object3D | null>(null);
   const bulle = useRef<HTMLDivElement | null>(null);
   const miniatures = useRef(new Map<IdInvention, THREE.Object3D>());
   const paires = useCallback(
-    (): Paire[] => [...ETIQUETTES.map((_, i): Paire => [ancres.current[i] ?? null, elements.current[i] ?? null]), [ancreInfo.current, bulle.current]],
+    (): Paire[] => [[ancreInfo.current, bulle.current]],
     [],
   );
   const [survol, setSurvol] = useState<IdInvention | null>(null);
-  const [etiquetteActive, setEtiquetteActive] = useState<string | null>(null);
 
   // Cible de la caméra : l'invention choisie (position réelle dans la scène), sinon la sculpture.
   const vise = selection ?? inspection;
@@ -239,17 +233,12 @@ export default function HumanityCore({ selection, inspection, onChoisir, onReini
     relancer(true);
   };
 
-  const ouvrirEtiquette = (vers: string, id: string) => {
-    setEtiquetteActive(id);
-    window.setTimeout(() => aller(vers, { viewTransition: true }), calme ? 0 : 420);
-  };
-
   const bouton =
     "grid size-9 cursor-pointer place-items-center border border-cyan/40 bg-onyx/70 text-cyan-pale backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-300 hover:border-cyan hover:bg-cyan/10 hover:shadow-[0_0_18px_rgb(95_227_255/0.35)] disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div ref={conteneur} className="relative size-full">
-      <Canvas
+      <Canvas className="[mask-image:linear-gradient(to_bottom,#000_0%,#000_80%,transparent_100%)]"
         frameloop={visible ? "always" : "never"}
         dpr={[1, compact ? 1.5 : 1.75]}
         camera={{ position: POSITION_INITIALE.toArray(), fov: 38 }}
@@ -307,67 +296,13 @@ export default function HumanityCore({ selection, inspection, onChoisir, onReini
               compact={compact}
             />
             <Socle />
-            {!compact &&
-              ETIQUETTES.map((e, i) => (
-                <group key={e.id} visible={!selection}>
-                  <Line points={[e.position, CENTRE_SPHERE]} color="#5fe3ff" lineWidth={1} transparent opacity={0.22} dashed dashSize={0.08} gapSize={0.08} />
-                  <Float speed={calme ? 0 : 1.4} rotationIntensity={0} floatIntensity={calme ? 0 : 0.6} floatingRange={[-0.08, 0.08]}>
-                    <object3D
-                      position={e.position}
-                      ref={(o) => {
-                        ancres.current[i] = o;
-                      }}
-                    />
-                  </Float>
-                </group>
-              ))}
           </group>
         </Parallaxe>
         <Projecteur paires={paires} />
       </Canvas>
 
-      {/* Calque DOM : étiquettes flottantes et infobulle, placées par projection. */}
+      {/* Calque DOM : infobulle de l’invention, placée par projection. */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {!compact &&
-          ETIQUETTES.map((e, i) => {
-            const active = etiquetteActive === e.id;
-            return (
-              <button
-                key={e.id}
-                ref={(el) => {
-                  elements.current[i] = el;
-                }}
-                type="button"
-                data-etiquette={e.id}
-                aria-pressed={active}
-                aria-describedby={`etiquette-${e.id}`}
-                onClick={() => ouvrirEtiquette(e.vers, e.id)}
-                className={`group pointer-events-auto absolute top-0 left-0 w-max cursor-pointer text-left opacity-0 transition-opacity duration-500 ${
-                  selection ? "invisible" : ""
-                }`}
-              >
-                <span
-                  className={`block border px-4 py-2.5 backdrop-blur-md transition-[border-color,box-shadow,background-color,translate] duration-500 ease-doux group-hover:-translate-y-1 group-hover:border-cyan group-hover:shadow-[0_0_40px_rgb(95_227_255/0.45)] group-focus-visible:border-cyan ${
-                    active
-                      ? "border-cyan bg-cyan/15 shadow-[0_0_50px_rgb(95_227_255/0.6)]"
-                      : "border-cyan/45 bg-onyx/60 shadow-[0_0_30px_rgb(95_227_255/0.18)]"
-                  }`}
-                >
-                  <span className="block font-mono text-[10px] tracking-[0.28em] text-cyan/80 uppercase">
-                    0{i + 1} · {active ? "Ouverture…" : e.legende}
-                  </span>
-                  <span className="mt-0.5 block font-serif text-[22px] leading-none text-os italic group-hover:text-cyan-pale">{e.titre}</span>
-                </span>
-                {/* Petite fenêtre holographique au survol */}
-                <span
-                  id={`etiquette-${e.id}`}
-                  className="mt-2 block max-w-60 translate-y-1 border-l border-cyan/60 bg-onyx/80 px-3 py-2 text-[12px]/snug text-os-2 opacity-0 backdrop-blur-sm transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-                >
-                  {e.description}
-                </span>
-              </button>
-            );
-          })}
         <div
           ref={bulle}
           role="status"
