@@ -9,7 +9,7 @@ import Embleme from "../components/Embleme";
 import { numero, typo } from "../outils";
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
 import { evidenceApi } from "../services/evidenceApi";
-import { cartelInv, chargement, revele, surtitre } from "../styles";
+import { cartelInv, chargement, surtitre } from "../styles";
 import { NOMS, titrePage } from "../textes";
 import type { Fiche, ResumeEvidence } from "../types";
 
