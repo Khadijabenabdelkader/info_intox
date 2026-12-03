@@ -9,10 +9,9 @@ import Embleme from "../components/Embleme";
 import Protocole from "../components/scanner/Protocole";
 import { useProgression } from "../hooks";
 import { mouvementReduit } from "../outils";
-import { api } from "../services/api";
 import { evidenceApi } from "../services/evidenceApi";
-import { entrer, entrerFleche, entrerTexte, pointAllume, pointEteint, revele, surtitre } from "../styles";
-import type { ResumeEvidence, Sante } from "../types";
+import { entrer, entrerFleche, entrerTexte, revele, surtitre } from "../styles";
+import type { ResumeEvidence } from "../types";
 import { ACTIONS, titrePage } from "../textes";
 
 const doux = [0.2, 0.8, 0.2, 1] as const;
