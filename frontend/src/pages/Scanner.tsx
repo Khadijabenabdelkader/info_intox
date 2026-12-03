@@ -5,12 +5,13 @@ import { useSearchParams } from "react-router-dom";
 import Protocole from "../components/scanner/Protocole";
 import Investigation from "../components/scanner/investigation/Investigation";
 import BandeauMode from "../components/BandeauMode";
+import { exemplesScanner } from "../data/exemplesScanner";
 import { lireAnalyses } from "../services/analysesSauvegardees";
 import { analyser } from "../services/analyse";
 import { ErreurAnalyse, LIMITES, valider } from "../services/analysisApi";
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
 import { surtitre, surtitreBase } from "../styles";
-import type { AnalyzeResponse, Fiche } from "../types";
+import type { AnalyzeResponse } from "../types";
 import { NOMS, titrePage } from "../textes";
 
 type Etat =
@@ -71,8 +72,7 @@ export default function Scanner() {
   const [affirmationSauvegardee, setAffirmationSauvegardee] = useState<number | null>(null);
   const [titre, setTitre] = useState("");
   const [texte, setTexte] = useState("");
-  const [ficheId, setFicheId] = useState<string | null>(null);
-  const [fiches, setFiches] = useState<Fiche[]>([]);
+  const [fiche, setFiche] = useState<{ id: string; titre: string } | null>(null);
   const [soumis, setSoumis] = useState(false);
   const [etat, setEtat] = useState<Etat>({ t: "repos" });
   const [depart, setDepart] = useState(0);
@@ -86,7 +86,6 @@ export default function Scanner() {
   // Promesse préremplie depuis une fiche : /scanner?fiche=<id>
   useEffect(() => {
     document.title = titrePage(NOMS.analyseur);
-    api.fiches().then(setFiches).catch(() => {});
     const archive = params.get("analyse");
     setAffirmationSauvegardee(null);
     if (archive) {
@@ -95,7 +94,7 @@ export default function Scanner() {
         if (!sauvegarde) throw new Error("Analyse introuvable");
         setTitre(sauvegarde.titre);
         setTexte(sauvegarde.rapport.texte);
-        setFicheId(null);
+        setFiche(null);
         setAffirmationSauvegardee(sauvegarde.affirmationId);
         setEtat({ t: "ok", rapport: { ...sauvegarde.rapport, titre: sauvegarde.titre }, archiveId: sauvegarde.id });
       } catch {
@@ -110,7 +109,7 @@ export default function Scanner() {
         .then((f) => {
           setTitre(f.titre);
           setTexte(f.promesse);
-          setFicheId(f.id);
+          setFiche({ id: f.id, titre: f.titre });
         })
         .catch(() => {});
     return () => requete.current?.abort();
@@ -129,10 +128,13 @@ export default function Scanner() {
     if (etat.t === "ok") document.getElementById("rapport")?.scrollIntoView({ behavior: "smooth" });
   }, [etat]);
 
-  const choisirFiche = (f: Fiche) => {
-    setTitre(f.titre);
-    setTexte(f.promesse);
-    setFicheId(f.id);
+  const choisirExemple = (exemple: (typeof exemplesScanner)[number]) => {
+    setTitre(exemple.titre);
+    setTexte(exemple.texte);
+    setFiche(null);
+    setAffirmationSauvegardee(null);
+    setSoumis(false);
+    setEtat({ t: "repos" });
     zone.current?.focus();
   };
 
@@ -151,7 +153,7 @@ export default function Scanner() {
     setDepart(Date.now());
     setMaintenant(Date.now());
     setEtat({ t: "analyse" });
-    analyser({ titre, texte, fiche_id: ficheId }, ctrl.signal)
+    analyser({ titre, texte, fiche_id: fiche?.id ?? null }, ctrl.signal)
       .then((rapport) => setEtat({ t: "ok", rapport }))
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -181,7 +183,7 @@ export default function Scanner() {
           </h1>
         </div>
         <p className="self-end text-os-2 lg:col-span-4">
-          Collez un texte, ou choisissez une promesse de la collection. Le laboratoire en extrait
+          Collez un texte ou choisissez un exemple. Le laboratoire en extrait
           chaque affirmation, retrouve ses passages exacts et compte ce qui est réellement documenté.
         </p>
       </header>
@@ -192,30 +194,26 @@ export default function Scanner() {
           <fieldset disabled={enCours} className="grid gap-7">
             <legend className="sr-only">Texte à examiner</legend>
 
-            {fiches.length > 0 && (
-              <div>
-                <p className={`${surtitreBase} text-os-3`}>Promesses de la collection</p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {fiches.map((f) => (
-                    <li key={f.id}>
-                      <button
-                        type="button"
-                        onClick={() => choisirFiche(f)}
-                        aria-pressed={ficheId === f.id}
-                        className={`cursor-pointer border px-3 py-1.5 text-left font-serif text-[1.05rem] transition-colors duration-300 ${
-                          ficheId === f.id
-                            ? "border-laiton bg-laiton/10 text-os"
-                            : "border-trait text-os-2 hover:border-os-3 hover:text-os"
-                        }`}
-                      >
-                        <span className="mr-2 font-mono text-micro text-laiton">{f.annee}</span>
-                        {f.titre}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <section aria-labelledby="exemples-analyseur">
+              <h2 id="exemples-analyseur" className="text-xl text-os">Trois exemples à analyser</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+                {exemplesScanner.map((exemple) => (
+                  <li key={exemple.titre} className="flex flex-col border border-trait bg-onyx-2/60">
+                    <button type="button" onClick={() => choisirExemple(exemple)}
+                      aria-pressed={titre === exemple.titre && texte === exemple.texte}
+                      className="flex flex-1 cursor-pointer flex-col gap-1 p-3 text-left hover:bg-onyx-3 aria-pressed:bg-laiton/10">
+                      <span className="text-xs text-laiton-clair">{exemple.categorie}</span>
+                      <span className="font-medium text-os">{exemple.titre}</span>
+                    </button>
+                    {"source" in exemple && (
+                      <a href={exemple.source} target="_blank" rel="noreferrer" className="mx-3 mb-3 self-start text-sm text-os-2 underline underline-offset-4">
+                        Lire l’étude
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
 
             <div>
               <label htmlFor="scanner-titre" className={`${surtitreBase} text-os-3`}>
@@ -260,7 +258,7 @@ export default function Scanner() {
                     setTexte(e.target.value);
                     // La fiche reste rattachée même si la promesse est reformulée ;
                     // seul un champ vidé (ou « Détacher ») rompt le lien.
-                    if (ficheId && !e.target.value.trim()) setFicheId(null);
+                    if (fiche && !e.target.value.trim()) setFiche(null);
                   }}
                   onKeyDown={raccourci}
                   rows={6}
@@ -288,16 +286,16 @@ export default function Scanner() {
                   Vous pouvez modifier la promesse avant l’analyse. Ctrl + Entrée pour lancer.
                 </p>
               )}
-              {ficheId && (
+              {fiche && (
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-laiton/60 pl-3 text-[0.85rem] text-os-2">
                   <span>
                     Rattachée à la fiche{" "}
-                    <span className="font-serif text-[1rem] text-os">« {fiches.find((f) => f.id === ficheId)?.titre ?? ficheId} »</span> :
+                    <span className="font-serif text-[1rem] text-os">« {fiche.titre} »</span> :
                     ses sources seront utilisées, même si vous reformulez la promesse.
                   </span>
                   <button
                     type="button"
-                    onClick={() => setFicheId(null)}
+                    onClick={() => setFiche(null)}
                     className="cursor-pointer font-mono text-micro tracking-catalogue text-os-3 uppercase underline-offset-4 hover:text-os hover:underline"
                   >
                     Détacher

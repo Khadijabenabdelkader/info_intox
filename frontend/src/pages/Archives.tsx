@@ -1,249 +1,297 @@
-import { ExternalLink, FileText, Trash2, Waypoints } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { ScanSearch } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import Avis from "../components/Avis";
-import BandeauMode from "../components/BandeauMode";
-import Investigation from "../components/scanner/investigation/Investigation";
-import { TYPES } from "../components/evidence/visuel";
-import { MESSAGE_HORS_LIGNE, ErreurApi } from "../services/api";
-import { archivesApi } from "../services/archivesApi";
+import DossierSource from "../components/evidence/DossierSource";
+import GrapheRelations from "../components/evidence/GrapheRelations";
+import NiveauPreuve from "../components/evidence/NiveauPreuve";
+import SpectrePreuves from "../components/evidence/SpectrePreuves";
+import { TEINTE_STATUT, TYPES } from "../components/evidence/visuel";
+import Chapitre from "../components/scanner/investigation/Chapitre";
+import { ErreurApi, MESSAGE_HORS_LIGNE } from "../services/api";
+import { evidenceApi } from "../services/evidenceApi";
 import { chargement, retour, surtitre } from "../styles";
-import { NOMS, titrePage } from "../textes";
-import type { AnalyseArchivee, ListeAnalyses } from "../types/archives";
-import type { TypeSource } from "../types";
+import type { EvidenceMap as Carte, ResumeEvidence, TypeSource } from "../types";
+import { ACTIONS, NOMS, titrePage } from "../textes";
 
 const page = "relative z-1 px-marge pt-26 pb-24";
+const ORDRE: TypeSource[] = ["support", "contradiction", "context", "insufficient"];
+const dossiersParPage = 3;
 
-const dateLisible = (iso: string) =>
-  new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+/** Adresse de la carte d'un dossier : un clic sur un titre ouvre son analyse complète. */
+const versDossier = (id: string) => `/archives/${encodeURIComponent(id)}`;
 
-/** Les archives ne sont pas encore privées : le site n'a pas de comptes visiteurs. */
-function AvisPartage() {
-  return (
-    <p className="mt-6 max-w-2xl border-l-2 border-laiton/60 pl-4 text-[0.88rem]/relaxed text-os-3">
-      Ces archives sont communes à tous les visiteurs de ce site : il n’existe pas encore de comptes personnels. Toute
-      personne qui ouvre cette page voit les enquêtes ci-dessous et peut les supprimer.
-    </p>
-  );
-}
-
-function EnTete({ sous }: { sous?: string }) {
+function EnTete({ titre }: { titre: ReactNode }) {
   return (
     <header className="border-b border-trait pb-10">
-      <p className={surtitre}>Archives des enquêtes · Niveau −2</p>
-      <h1 className="mt-4 font-serif text-salle">
-        Les enquêtes <em className="text-laiton-clair">sauvegardées</em>
-      </h1>
-      {sous && <p className="mt-6 max-w-2xl text-os-2">{sous}</p>}
+      <p className={surtitre}>Archives documentaires · Niveau −2</p>
+      <h1 className="mt-4 font-serif text-salle">{titre}</h1>
     </header>
   );
 }
 
-/** /archives : la liste des analyses conservées par le musée. */
-function Liste() {
-  const [liste, setListe] = useState<ListeAnalyses | null>(null);
+/** /archives : la liste des dossiers de preuves. */
+function Index() {
+  const { hash } = useLocation();
+  const [dossiers, setDossiers] = useState<ResumeEvidence[] | null>(null);
+  const [pageDossiers, setPageDossiers] = useState(0);
   const [erreur, setErreur] = useState(false);
+
+  const total = dossiers?.length ?? 0;
+  const debut = pageDossiers * dossiersParPage;
+  const fin = Math.min(debut + dossiersParPage, total);
+
   useEffect(() => {
-    document.title = titrePage(NOMS.archives);
-    archivesApi
-      .liste()
-      .then(setListe)
-      .catch(() => setErreur(true));
+    document.title = titrePage(NOMS.carte);
+    evidenceApi.liste().then(setDossiers).catch(() => setErreur(true));
   }, []);
+
+  if (hash === "#mes-analyses") return <Navigate to="/musee#mes-analyses" replace />;
+
+  const changerPage = (p: number) => {
+    setPageDossiers(p);
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <main id="contenu" className={page}>
-      <EnTete sous="Chaque texte examiné par l’Analyseur de vérité est conservé ici, avec son rapport complet. Les dossiers scientifiques du musée, eux, se consultent dans la Carte des preuves." />
-      <AvisPartage />
-      {erreur && <Avis texte={`Les archives n’ont pas pu être ouvertes. ${MESSAGE_HORS_LIGNE}`} />}
-      {!liste && !erreur && <p className={chargement}>Ouverture des archives…</p>}
-      {liste?.total === 0 && (
-        <div className="mt-12">
-          <Avis texte="Aucune enquête n’a encore été archivée." />
-          <Link to="/scanner" viewTransition className={retour}>
-            Examiner un texte avec l’{NOMS.analyseur} →
-          </Link>
-        </div>
-      )}
-      {liste && liste.total > 0 && (
-        <>
-          <p className="mt-10 font-mono text-micro tracking-catalogue text-os-3 uppercase tabular-nums">
-            {liste.total} enquête{liste.total > 1 ? "s" : ""} archivée{liste.total > 1 ? "s" : ""}
-            {liste.analyses.length < liste.total && ` · ${liste.analyses.length} plus récentes affichées`}
-          </p>
-          <ol className="mt-4 border-t border-os">
-            {liste.analyses.map((a) => (
-              <li key={a.id}>
-                <Link
-                  to={`/archives/${encodeURIComponent(a.id)}`}
-                  viewTransition
-                  className="group grid gap-3 border-b border-trait py-7 transition-colors duration-300 hover:bg-onyx-3/60 lg:grid-cols-12 lg:gap-x-6 lg:px-2"
+      <EnTete titre={<>Carte des <em className="text-laiton-clair">preuves</em></>} />
+      <p className="mt-8 max-w-2xl text-os-2">
+        Pour chaque promesse de la collection, l’équipe du musée a réuni des sources réelles, ouvertes et vérifiées.
+        La carte montre ce que chacune démontre vraiment — et ce qu’elle ne démontre pas.
+      </p>
+
+      {erreur && <Avis texte={MESSAGE_HORS_LIGNE} />}
+      {!dossiers && !erreur && <p className={chargement}>Ouverture des archives…</p>}
+      {dossiers?.length === 0 && <Avis texte="Aucun dossier de sources n’a encore été constitué." />}
+
+      {dossiers && dossiers.length > 0 && (
+        <section className="mt-12" aria-label="Dossiers de preuves">
+          {total > dossiersParPage && (
+            <nav aria-label="Parcourir les dossiers" className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-os-2" aria-live="polite">
+                Dossiers {debut + 1} à {fin} sur {total}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={debut === 0}
+                  onClick={() => changerPage(pageDossiers - 1)}
+                  className="cursor-pointer border border-trait px-3 py-2 text-sm text-laiton-clair hover:border-laiton disabled:cursor-default disabled:opacity-45"
                 >
-                  <div className="lg:col-span-7">
-                    <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase">
-                      {dateLisible(a.cree_le)} · {a.origine === "musee" ? "Pièce du musée" : "Texte libre"}
-                    </p>
-                    <p className="mt-2 font-serif text-[1.6rem]/[1.15] transition-transform duration-500 ease-doux group-hover:translate-x-2">
-                      {a.titre ?? "Texte sans titre"}
-                    </p>
-                    <p className="mt-2 line-clamp-2 text-[0.92rem] text-os-2 italic">« {a.extrait} »</p>
-                  </div>
-                  <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase lg:col-span-3 lg:self-center">
-                    {a.nb_affirmations} affirmation{a.nb_affirmations > 1 ? "s" : ""} · {a.references} lien{a.references > 1 ? "s" : ""} au catalogue
+                  <span aria-hidden="true">← </span>Précédents
+                </button>
+                <button
+                  type="button"
+                  disabled={fin === total}
+                  onClick={() => changerPage(pageDossiers + 1)}
+                  className="cursor-pointer border border-trait px-3 py-2 text-sm text-laiton-clair hover:border-laiton disabled:cursor-default disabled:opacity-45"
+                >
+                  Suivants<span aria-hidden="true"> →</span>
+                </button>
+              </div>
+            </nav>
+          )}
+
+          <ol className="border-t border-os" start={debut + 1}>
+            {dossiers.slice(debut, fin).map((d) => (
+              <li key={d.id}>
+                <Link
+                  to={versDossier(d.id)}
+                  viewTransition
+                  className="group grid gap-4 border-b border-trait py-7 transition-colors duration-300 hover:bg-onyx-3/60 lg:grid-cols-12 lg:gap-x-6 lg:px-2"
+                >
+                  <p className="font-serif text-[1.7rem]/[1.15] transition-transform duration-500 ease-doux group-hover:translate-x-2 lg:col-span-6">
+                    « {d.enonce} »
                   </p>
-                  <p className="font-serif text-[1.15rem] text-laiton-clair italic lg:col-span-2 lg:self-center lg:text-right">{a.synthese} →</p>
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-micro tracking-catalogue text-os-3 uppercase lg:col-span-3 lg:self-center">
+                    {ORDRE.map((t) => (
+                      <span key={t} className={d.repartition[t] ? TYPES[t].texte : ""}>
+                        {TYPES[t].court} {d.repartition[t]}
+                      </span>
+                    ))}
+                  </p>
+                  <p
+                    className={`font-serif text-[1.3rem] italic lg:col-span-3 lg:self-center lg:text-right ${TEINTE_STATUT[d.statut].split(" ")[0]}`}
+                  >
+                    {d.statut_libelle} →
+                  </p>
                 </Link>
               </li>
             ))}
           </ol>
-        </>
+        </section>
       )}
     </main>
   );
 }
 
-/** /archives/:id : une enquête retrouvée, avec son texte original et son rapport. */
-function Enquete({ id }: { id: string }) {
-  const naviguer = useNavigate();
-  const [analyse, setAnalyse] = useState<AnalyseArchivee | null>(null);
-  const [etat, setEtat] = useState<"charge" | "ok" | "absente" | "erreur">("charge");
-  const [confirmer, setConfirmer] = useState(false);
-  const [suppression, setSuppression] = useState<"repos" | "en_cours" | "echec">("repos");
+/** /archives/:id : la carte complète d'une affirmation. */
+function Dossier({ id }: { id: string }) {
+  const [carte, setCarte] = useState<Carte | null>(null);
+  const [etat, setEtat] = useState<"charge" | "ok" | "absent" | "erreur">("charge");
+  const [choisie, setChoisie] = useState<string | null>(null);
 
   useEffect(() => {
-    archivesApi
-      .lire(id)
-      .then((a) => {
-        setAnalyse(a);
+    window.scrollTo({ top: 0 });
+    evidenceApi
+      .carte(id)
+      .then((c) => {
+        setCarte(c);
         setEtat("ok");
-        document.title = titrePage(`${NOMS.archives} · ${a.titre ?? "Texte sans titre"}`);
+        document.title = titrePage(`${NOMS.carte} · ${c.affirmation.enonce}`);
       })
-      .catch((e) => setEtat(e instanceof ErreurApi && e.status === 404 ? "absente" : "erreur"));
+      .catch((e) => setEtat(e instanceof ErreurApi && e.status === 404 ? "absent" : "erreur"));
   }, [id]);
 
-  const supprimer = () => {
-    setSuppression("en_cours");
-    archivesApi
-      .supprimer(id)
-      .then(() => naviguer("/archives", { replace: true }))
-      .catch(() => setSuppression("echec"));
-  };
-
-  if (etat !== "ok" || !analyse)
+  if (etat !== "ok" || !carte)
     return (
       <main id="contenu" className={`${page} min-h-svh`}>
         <Link to="/archives" viewTransition className={retour}>
-          ← Toutes les enquêtes
+          ← Toutes les archives
         </Link>
-        {etat === "charge" && <p className={chargement}>Ouverture de l’enquête…</p>}
-        {etat === "absente" && <Avis texte="Cette enquête n’existe pas, ou elle a été supprimée." />}
-        {etat === "erreur" && <Avis texte={`L’enquête n’a pas pu être ouverte. ${MESSAGE_HORS_LIGNE}`} />}
+        {etat === "charge" && <p className={chargement}>Ouverture du dossier…</p>}
+        {etat === "erreur" && <Avis texte={MESSAGE_HORS_LIGNE} />}
+        {etat === "absent" && <Avis texte="Aucun dossier de preuves n’existe pour cette affirmation." />}
       </main>
     );
 
+  const ev = carte.evaluation;
+  const source = carte.sources.find((s) => s.id === choisie) ?? carte.sources[0] ?? null;
+
   return (
     <main id="contenu" className={page}>
-      <nav className="mb-10 flex flex-wrap justify-between gap-4" aria-label="Fil d’Ariane">
+      <nav
+        className="mb-10 flex justify-between gap-4 font-mono text-[0.68rem] tracking-catalogue text-os-3 uppercase"
+        aria-label="Fil d’Ariane"
+      >
         <Link to="/archives" viewTransition className={retour}>
-          ← Toutes les enquêtes
+          ← Toutes les archives
         </Link>
-        <span className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Archivée le {dateLisible(analyse.cree_le)}</span>
+        <span className="hidden sm:inline">
+          {NOMS.carte} / {carte.affirmation.id}
+        </span>
       </nav>
 
+      {/* 1. L'affirmation et son statut */}
       <header className="grid gap-10 border-b border-trait pb-12 lg:grid-cols-12 lg:gap-x-6">
         <div className="lg:col-span-8">
-          <p className={surtitre}>
-            Enquête archivée · {analyse.origine === "musee" ? "Pièce du musée" : "Texte libre"}
-          </p>
-          <h1 className="mt-4 font-serif text-[clamp(2.2rem,5vw,4.2rem)]/[1.05]">{analyse.titre ?? "Texte sans titre"}</h1>
-          <section className="mt-8" aria-labelledby="texte-original">
-            <h2 id="texte-original" className="flex items-center gap-2 font-mono text-micro tracking-catalogue text-os-3 uppercase">
-              <FileText size={13} aria-hidden="true" /> Texte original soumis
-            </h2>
-            <p className="mt-3 border-l border-laiton/60 pl-4 font-serif text-[1.15rem]/[1.6] whitespace-pre-line text-os">{analyse.texte}</p>
-          </section>
-        </div>
-        <aside className="lg:col-span-4 lg:border-l lg:border-trait lg:pl-8">
-          <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Liens au catalogue du musée</p>
-          {analyse.references_catalogue.length === 0 ? (
-            <p className="mt-3 text-[0.92rem]/relaxed text-os-3 italic">
-              Aucune affirmation de ce texte n’a été rattachée à un dossier de sources du musée.
-            </p>
-          ) : (
-            <ul className="mt-3 grid gap-5">
-              {analyse.references_catalogue.map((r) => (
-                <li key={`${r.affirmation_extraite_id}-${r.affirmation_id}`}>
-                  <p className="text-[0.92rem] text-os-2">« {r.enonce_extrait} »</p>
-                  <Link
-                    to={`/preuves/${encodeURIComponent(r.affirmation_id)}`}
-                    viewTransition
-                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-micro tracking-catalogue text-cyan-pale uppercase hover:underline"
-                  >
-                    <Waypoints size={12} aria-hidden="true" /> Dossier {r.affirmation_id}
-                  </Link>
-                  <ul className="mt-2 grid gap-1.5">
-                    {r.sources.map((s) => (
-                      <li key={s.id} className="text-[0.82rem]/snug">
-                        <span className={`font-mono text-[0.6rem] tracking-catalogue uppercase ${TYPES[s.type as TypeSource]?.texte ?? "text-os-3"}`}>
-                          {TYPES[s.type as TypeSource]?.court ?? s.type}
-                        </span>{" "}
-                        <a href={s.url} target="_blank" rel="noreferrer" lang="en" className="text-os-2 hover:text-os hover:underline">
-                          {s.titre} <ExternalLink size={10} className="inline" aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-10 border-t border-trait pt-6">
-            {!confirmer ? (
-              <button
-                type="button"
-                onClick={() => setConfirmer(true)}
-                className="inline-flex cursor-pointer items-center gap-2 font-mono text-micro tracking-catalogue text-os-3 uppercase transition-colors hover:text-vermillon"
+          <p className={surtitre}>{NOMS.carte} · affirmation principale</p>
+          <blockquote className="mt-5 font-serif text-[clamp(2.2rem,5vw,4.8rem)]/[1.05] tracking-[-0.025em] text-balance">
+            <span className="text-laiton">« </span>
+            {carte.affirmation.enonce}
+            <span className="text-laiton"> »</span>
+          </blockquote>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            {carte.affirmation.fiche_id && (
+              <Link to={`/salle/${encodeURIComponent(carte.affirmation.fiche_id)}`} viewTransition className={retour}>
+                Voir la pièce dans sa salle →
+              </Link>
+            )}
+            {carte.affirmation.fiche_id && (
+              <Link
+                to={`/scanner?fiche=${encodeURIComponent(carte.affirmation.fiche_id)}`}
+                viewTransition
+                className={`${retour} inline-flex items-center gap-2`}
               >
-                <Trash2 size={13} aria-hidden="true" /> Supprimer cette enquête
-              </button>
-            ) : (
-              <div role="alertdialog" aria-labelledby="confirmer-suppression">
-                <p id="confirmer-suppression" className="text-[0.92rem] text-os">
-                  Supprimer définitivement cette enquête des archives ?
-                </p>
-                <div className="mt-3 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={supprimer}
-                    disabled={suppression === "en_cours"}
-                    className="cursor-pointer border border-vermillon px-4 py-2 font-mono text-micro tracking-catalogue text-vermillon uppercase transition-colors hover:bg-vermillon/10 disabled:opacity-50"
-                  >
-                    {suppression === "en_cours" ? "Suppression…" : "Supprimer"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmer(false)}
-                    className="cursor-pointer border border-trait px-4 py-2 font-mono text-micro tracking-catalogue text-os-2 uppercase hover:text-os"
-                  >
-                    Annuler
-                  </button>
-                </div>
-                {suppression === "echec" && <p className="mt-2 text-[0.85rem] text-vermillon">La suppression a échoué. Réessayez dans un instant.</p>}
-              </div>
+                <ScanSearch size={13} aria-hidden="true" /> Analyser le texte {ACTIONS.avecAnalyseur}
+              </Link>
             )}
           </div>
+        </div>
+        <aside className="lg:col-span-4 lg:border-l lg:border-trait lg:pl-8">
+          <p className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Niveau de preuve</p>
+          <p className={`mt-3 inline-block -rotate-2 border-2 px-4 py-3 font-serif text-[2rem]/[1.05] italic ${TEINTE_STATUT[ev.statut]}`}>
+            {ev.statut_libelle}
+          </p>
+          <p className="mt-4 text-[0.95rem]/relaxed text-os-2">
+            {ev.libelle} d’après les sources · {carte.sources.length} source{carte.sources.length > 1 ? "s" : ""} au dossier,{" "}
+            {ev.sources_directes} directe{ev.sources_directes > 1 ? "s" : ""}.
+          </p>
         </aside>
       </header>
 
-      <div className="mt-10">
-        <BandeauMode rapport={analyse.rapport} />
-      </div>
-      <Investigation key={analyse.id} rapport={analyse.rapport} onNouvelle={() => naviguer("/scanner")} />
+      {/* 2. Le graphe des relations, interactif */}
+      <Chapitre
+        id="evidence-graphe"
+        numero="01"
+        code="Graphe des relations"
+        titre={<>Affirmation et <em className="text-laiton-clair">sources</em></>}
+        chapo="Chaque source est reliée à l’affirmation selon ce qu’elle apporte réellement. Les liens de contexte s’arrêtent avant l’affirmation : expliquer un principe n’est pas prouver un résultat."
+      >
+        {carte.sources.length === 0 ? (
+          <p className="font-serif text-avis text-os-2">Aucune source n’a encore été versée à ce dossier.</p>
+        ) : (
+          <GrapheRelations carte={carte} choisie={source?.id ?? null} onChoisir={setChoisie} />
+        )}
+      </Chapitre>
+
+      {/* 3. Le spectre de la preuve */}
+      <Chapitre
+        id="evidence-carte"
+        numero="02"
+        code="Carte des preuves"
+        titre={<>Le spectre de la <em className="text-laiton-clair">preuve</em></>}
+        chapo="Chaque source est placée selon sa distance au résultat annoncé. Seule une mesure directe du résultat annoncé — dans les conditions où il est annoncé — peut atteindre l’affirmation."
+      >
+        {carte.sources.length === 0 ? (
+          <p className="font-serif text-avis text-os-2">Aucune source n’a encore été versée à ce dossier.</p>
+        ) : (
+          <SpectrePreuves carte={carte} choisie={source?.id ?? null} onChoisir={setChoisie} />
+        )}
+      </Chapitre>
+
+      {/* 4. Le dossier de la source choisie */}
+      {source && (
+        <Chapitre id="evidence-source" numero="03" code="Fiche de la source" titre={<>Ce que dit <em className="text-laiton-clair">la source</em></>}>
+          <DossierSource s={source} consulteLe={carte.consulte_le} />
+        </Chapitre>
+      )}
+
+      {/* 5. Le moteur mathématique */}
+      <Chapitre
+        id="evidence-niveau"
+        numero="04"
+        code="Moteur mathématique de vérité"
+        titre={<>Niveau de <em className="text-laiton-clair">preuve</em></>}
+        chapo="Les trois critères du moteur, cette fois évalués d’après les sources. Une source de contexte n’est jamais une preuve directe : elle ne rapporte aucun point."
+      >
+        <NiveauPreuve ev={ev} sources={carte.sources} />
+      </Chapitre>
+
+      {/* 6. Synthèse */}
+      <Chapitre id="evidence-synthese" numero="05" code="Synthèse" titre={<>Établi, <em className="text-laiton-clair">à vérifier</em>, limites</>}>
+        <div className="grid gap-12 lg:grid-cols-3 lg:gap-x-8">
+          {[
+            { titre: "Ce qui est établi", items: carte.synthese.etabli, couleur: "text-laiton-clair", vide: "Rien n’est établi par les sources du dossier." },
+            { titre: "Ce qui reste à vérifier", items: carte.synthese.a_verifier, couleur: "text-os", vide: "Rien : les mesures directes sont réunies." },
+            { titre: "Limites de l’analyse", items: carte.synthese.limites, couleur: "text-vermillon", vide: "" },
+          ].map((bloc) => (
+            <section key={bloc.titre}>
+              <h3 className={`border-b border-os pb-3 font-mono text-etiquette tracking-etiquette uppercase ${bloc.couleur}`}>
+                {bloc.titre}
+              </h3>
+              {bloc.items.length === 0 ? (
+                <p className="mt-4 text-[0.95rem] text-os-3 italic">{bloc.vide}</p>
+              ) : (
+                <ol>
+                  {bloc.items.map((it, i) => (
+                    <li key={i} className="grid grid-cols-[2rem_1fr] border-b border-trait py-4 text-[0.97rem]/relaxed text-os-2">
+                      <span className="pt-0.5 font-mono text-micro text-os-3">{String(i + 1).padStart(2, "0")}</span>
+                      {it}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))}
+        </div>
+      </Chapitre>
     </main>
   );
 }
 
 export default function Archives() {
   const { id } = useParams();
-  return id ? <Enquete key={id} id={id} /> : <Liste />;
+  return id ? <Dossier key={id} id={id} /> : <Index />;
 }

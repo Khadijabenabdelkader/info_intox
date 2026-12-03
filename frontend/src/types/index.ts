@@ -12,6 +12,8 @@ export interface AffirmationFiche {
  * Les champs facultatifs sont transmis tels qu'ils figurent dans la fiche, quand elle les a.
  */
 export interface Fiche {
+  /** Domaine du Musée : identifiant d'un document de la collection MongoDB « domaines ». */
+  domaine_id?: string | null;
   id: string;
   titre: string;
   annee: number;

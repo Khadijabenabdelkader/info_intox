@@ -4,6 +4,11 @@
   "avertissement": "Ce résultat estime la documentation et la forme du texte, pas la probabilité que ses affirmations soient vraies.",
   "a_priori": { "alpha": 1, "beta": 1 },
   "seuils": { "bien_documente": 0.65, "peu_documente": 0.4 },
+  "incertitude": {
+    "niveau": 0.9,
+    "z": 1.6448536269514722,
+    "explication": "Fourchette à 90 % : chaque critère suit une loi Beta ; leurs variances sont combinées avec les mêmes poids que le score (critères supposés indépendants). Peu d’indices dans le texte = fourchette large."
+  },
   "categories": {
     "bien_documente": "Bien documenté",
     "a_verifier": "À vérifier",

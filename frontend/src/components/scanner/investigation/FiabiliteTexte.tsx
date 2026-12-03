@@ -1,5 +1,6 @@
 import { m, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { incertitude } from "../../../moteur/fiabilite";
 import methode from "../../../moteur/methode.json";
 
 function pct(x: number) {
@@ -35,7 +36,12 @@ function lectureIncertitude(largeur: number) {
 export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite }) {
   const reduit = useReducedMotion();
   const t = TEINTE[f.categorie];
-  const inc = f.incertitude;
+  // Fourchette : celle du serveur si elle est fournie, sinon recalculée avec la même formule
+  // (moteur/fiabilite.ts) à partir des lois Beta déjà présentes dans le rapport.
+  const poids = f.axes.reduce((total, axe) => total + axe.poids, 0);
+  const inc = f.incertitude ?? (poids > 0 && f.axes.every((axe) => axe.alpha > 0 && axe.beta > 0)
+    ? incertitude(f.axes, f.score, poids)
+    : undefined);
   const nbIndices = f.axes.reduce((n, a) => n + a.observations.length, 0);
 
   return (
@@ -57,6 +63,7 @@ export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite 
               <span className="block text-[0.92rem] text-os-3">{lectureIncertitude(inc.haut - inc.bas)}</span>
             </p>
           )}
+          <p className="mt-3 text-sm text-os-2">Le score estime la qualité de la documentation du texte. Pour vérifier l’affirmation, consultez les sources et les points à examiner.</p>
         </div>
 
         {/* Échelle 0–100 : bande = fourchette, trait = score, repères = seuils des catégories */}

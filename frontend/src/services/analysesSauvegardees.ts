@@ -9,6 +9,7 @@ export interface AnalyseSauvegardee {
   affirmationId: number | null;
   ficheId?: string | null;
   expositionPersonnelle?: boolean;
+  exposition?: { domaine: string; affirmationId: number; phrase: string } | null;
   rapport: AnalyzeResponse;
 }
 
@@ -30,7 +31,8 @@ export function enregistrerAnalyse(analyse: AnalyseSauvegardee) {
   const precedent = analyses.find((item) => item.id === analyse.id);
   const ficheId = analyse.ficheId === undefined ? precedent?.ficheId : analyse.ficheId;
   const expositionPersonnelle = analyse.expositionPersonnelle ?? precedent?.expositionPersonnelle;
-  const resultat = [{ ...analyse, ficheId, expositionPersonnelle }, ...analyses.filter((item) => item.id !== analyse.id)];
+  const exposition = analyse.exposition === undefined ? precedent?.exposition : analyse.exposition;
+  const resultat = [{ ...analyse, ficheId, expositionPersonnelle, exposition }, ...analyses.filter((item) => item.id !== analyse.id)];
   localStorage.setItem(cle, JSON.stringify(resultat));
   return resultat;
 }

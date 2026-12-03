@@ -11,6 +11,14 @@ import type { Affirmation, AnalyzeResponse, CleCritere, Critere, Entite, Evidenc
 
 export const chevauche = (a: Passage, b: Passage) => a.debut < b.fin && b.debut < a.fin;
 
+// --------------------------------------------------------------------------- chapitres repliés
+
+export const EVENEMENT_OUVRIR_CHAPITRE = "ouvrir-chapitre";
+
+/** Demande l'ouverture d'un chapitre replié du rapport (ex. depuis le rail des chapitres). */
+export const ouvrirChapitre = (id: string) =>
+  window.dispatchEvent(new CustomEvent(EVENEMENT_OUVRIR_CHAPITRE, { detail: id }));
+
 const joindre = (mots: string[]) =>
   mots.length <= 1 ? (mots[0] ?? "") : `${mots.slice(0, -1).join(", ")} et ${mots[mots.length - 1]}`;
 
@@ -116,9 +124,9 @@ export function fragmentsDe(a: Affirmation, r: AnalyzeResponse): Fragment[] {
   const dedans = (p: Passage) => chevauche(p, a.passage);
   const res: Fragment[] = [];
   const entites = (liste: Entite[], genre: keyof typeof NOTES_ENTITE) =>
-    sansDoublons(liste.filter((e) => dedans(e.passage))).forEach((e) =>
+    liste.filter((e) => dedans(e.passage)).forEach((e) =>
       res.push({
-        id: `${genre}-${position(e.passage)}`,
+        id: `${genre}-${e.passage.debut}`,
         genre,
         libelle: NOTES_ENTITE[genre][0],
         valeur: e.valeur,
@@ -130,9 +138,9 @@ export function fragmentsDe(a: Affirmation, r: AnalyzeResponse): Fragment[] {
   entites(r.entites.dates, "date");
   entites(r.entites.lieux, "lieu");
   entites(r.entites.noms_propres, "nom");
-  sansDoublons(r.formulations.filter((f) => dedans(f.passage)), (f) => f.type).forEach((f) =>
+  r.formulations.filter((f) => dedans(f.passage)).forEach((f) =>
     res.push({
-      id: `${f.type}-${position(f.passage)}`,
+      id: `formulation-${f.passage.debut}`,
       genre: f.type,
       libelle: f.type === "generalisation" ? "Généralisation" : "Sensationnalisme",
       valeur: f.passage.texte,

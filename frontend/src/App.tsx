@@ -11,6 +11,8 @@ import Perdu from "./pages/Perdu";
 import Salle from "./pages/Salle";
 import Scanner from "./pages/Scanner";
 import Musee from "./pages/Musee";
+import ExpositionPersonnelle from "./pages/ExpositionPersonnelle";
+import MuseeArchive from "./pages/MuseeArchive";
 import Challenge from "./pages/Challenge";
 import Archives from "./pages/Archives";
 import ConservateurButton from "./components/ConservateurButton";
@@ -58,6 +60,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/musee" element={<Musee />} />
+        <Route path="/musee/exposition/:id" element={<ExpositionPersonnelle />} />
+        <Route path="/musee/musees/:id" element={<MuseeArchive />} />
         <Route path="/scanner" element={<Scanner />} />
         <Route path="/defi" element={<Challenge />} />
         {/* Ancienne adresse de la salle des défis : redirigée, paramètres conservés. */}

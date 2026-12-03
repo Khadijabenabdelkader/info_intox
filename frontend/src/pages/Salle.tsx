@@ -1,7 +1,8 @@
 import { ExternalLink, ScanSearch, Waypoints } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api, ErreurApi, MESSAGE_HORS_LIGNE } from "../services/api";
+import { lireAnalyses, type AnalyseSauvegardee } from "../services/analysesSauvegardees";
 import Artefact from "../components/Artefact";
 import Avis from "../components/Avis";
 import Pagination, { usePagination } from "../components/Pagination";
@@ -43,6 +44,12 @@ function Salle({ id }: { id: string }) {
     pages: nbPages,
     allerA,
   } = usePagination(etat.t === "ok" ? etat.fiche.sources : AUCUNE_SOURCE, PAR_PAGE, CLE_PAGE);
+  const { hash } = useLocation();
+
+  // Lien « Voir dans la salle » de Mes analyses : /salle/:id#analyses-liees.
+  useEffect(() => {
+    if (etat.t === "ok" && hash === "#analyses-liees") document.getElementById("analyses-liees")?.scrollIntoView();
+  }, [etat.t, hash]);
 
   useEffect(() => {
     api
@@ -74,6 +81,13 @@ function Salle({ id }: { id: string }) {
     );
 
   const f = etat.fiche;
+  // Analyses du visiteur reliées à cette salle (enregistrées dans ce navigateur, pas des preuves du musée).
+  let analysesLiees: AnalyseSauvegardee[];
+  try {
+    analysesLiees = lireAnalyses().filter((analyse) => analyse.ficheId === f.id);
+  } catch {
+    analysesLiees = [];
+  }
   const rang = toutes.findIndex((x) => x.id === f.id);
   const precedente = rang > 0 ? toutes[rang - 1] : null;
   const suivante = rang >= 0 && rang < toutes.length - 1 ? toutes[rang + 1] : null;
@@ -200,6 +214,22 @@ function Salle({ id }: { id: string }) {
             )}
           </section>
 
+          {analysesLiees.length > 0 && (
+            <section id="analyses-liees" aria-labelledby="titre-analyses-liees" className="scroll-mt-24 border border-trait bg-onyx-2 p-5 sm:p-7">
+              <h2 id="titre-analyses-liees" className="font-serif text-3xl text-laiton-clair">Mes analyses liées</h2>
+              <p className="mt-2 text-sm text-os-2">Vos lectures enregistrées dans ce navigateur. Elles ne font pas partie du dossier de preuves du musée.</p>
+              <ul className="mt-4 divide-y divide-trait">
+                {analysesLiees.map((analyse) => (
+                  <li key={analyse.id}>
+                    <Link className="block py-3 text-os transition-colors hover:text-laiton-clair wrap-anywhere" to={`/scanner?analyse=${encodeURIComponent(analyse.id)}`}>
+                      {analyse.titre}
+                      <span className="mt-1 block text-sm text-laiton-clair underline underline-offset-4">Relire mon analyse</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <Laboratoire fiche={f} />
         </div>
       </div>

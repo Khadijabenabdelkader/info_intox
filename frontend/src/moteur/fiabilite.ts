@@ -11,6 +11,7 @@ import type {
   CleAxe,
   Fiabilite,
   Formulation,
+  Incertitude,
   Incoherence,
   ModeAnalyse,
   Observation,
@@ -73,6 +74,32 @@ export function categorie(score: number): Categorie {
   return "a_verifier";
 }
 
+/**
+ * Fourchette du score (jumelle de fiabilite.incertitude) :
+ * Var(score) = Σ (poids_i / Σ poids)² · αβ / ((α+β)² (α+β+1)), axes supposés indépendants.
+ */
+export function incertitude(axes: Axe[], score: number, poids: number): Incertitude {
+  const conf = methode.incertitude;
+  let variance = 0;
+  for (const a of axes) {
+    const n = a.alpha + a.beta;
+    const w = poids ? a.poids / poids : 0;
+    variance += w * w * ((a.alpha * a.beta) / (n * n * (n + 1)));
+  }
+  const ecart = Math.sqrt(variance);
+  const bas = Math.max(0, score - conf.z * ecart);
+  const haut = Math.min(1, score + conf.z * ecart);
+  return {
+    niveau: conf.niveau,
+    ecart_type: ecart,
+    bas,
+    haut,
+    bas_pourcentage: arrondiPourcent(bas),
+    haut_pourcentage: arrondiPourcent(haut),
+    explication: conf.explication,
+  };
+}
+
 /** Combine des axes (éventuellement avec d'autres poids) en un score. */
 export function combiner(axes: Axe[], mode: ModeAnalyse): Fiabilite {
   let total = 0;
@@ -92,6 +119,7 @@ export function combiner(axes: Axe[], mode: ModeAnalyse): Fiabilite {
     categorie: cat,
     categorie_libelle: methode.categories[cat],
     avertissement: methode.avertissement,
+    incertitude: incertitude(axes, score, poids),
   };
 }
 

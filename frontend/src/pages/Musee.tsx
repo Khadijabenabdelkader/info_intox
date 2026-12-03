@@ -1,26 +1,43 @@
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowRight, ScanSearch, Search, Waypoints, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, ScanSearch, Search, Waypoints, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Artefact from "../components/Artefact";
 import Avis from "../components/Avis";
 import { collectionDe, COLLECTIONS, type CleCollection } from "../components/collections";
+import { domaineDeFiche, useDomaines } from "../components/domaines";
 import Embleme from "../components/Embleme";
+import CarteMusee from "../components/musees/CarteMusee";
+import CreerMusee from "../components/musees/CreerMusee";
+import IconeDomaine from "../components/musees/IconeDomaine";
 import { numero, typo } from "../outils";
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
+import { lireAnalyses, type AnalyseSauvegardee } from "../services/analysesSauvegardees";
 import { evidenceApi } from "../services/evidenceApi";
+import { museesApi } from "../services/museesApi";
 import { cartelInv, chargement, surtitre } from "../styles";
 import { NOMS, titrePage } from "../textes";
 import type { Fiche, ResumeEvidence } from "../types";
+import type { Musee as MuseeArchive } from "../types/musees";
 
 const doux = [0.2, 0.8, 0.2, 1] as const;
 type Filtre = "toutes" | CleCollection;
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** Analyses du visiteur enregistrées dans ce navigateur : on n'en lit ici que les expositions personnelles. */
+function lireAnalysesDuMusee(): AnalyseSauvegardee[] {
+  try {
+    return lireAnalyses();
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Le Musée : une galerie de vitrines à explorer (filtres par collection, recherche,
- * ouverture de fiche), puis l'inventaire général.
+ * Le Musée : des domaines (collection MongoDB « domaines »), puis dans chacun une galerie de
+ * vitrines officielles (fiches, filtres par collection, recherche) et les musées créés à partir
+ * d'une archive (collection « musees »), et les expositions personnelles du visiteur.
  */
 export default function Musee() {
   const [fiches, setFiches] = useState<Fiche[] | null>(null);
@@ -30,14 +47,24 @@ export default function Musee() {
   const [recherche, setRecherche] = useState("");
   const [ouverte, setOuverte] = useState<string | null>(null);
   const { hash } = useLocation();
+  const [params, setParams] = useSearchParams();
+  // Domaine ouvert : gardé dans l'adresse (?domaine=…) pour survivre à une actualisation.
+  const domaine = params.get("domaine");
+  const { domaines, erreur: erreurDomaines, recharger: rechargerDomaines } = useDomaines();
+  const [musees, setMusees] = useState<MuseeArchive[] | null>(null);
+  const [erreurMusees, setErreurMusees] = useState(false);
+  const [creation, setCreation] = useState(false);
+  const [recent, setRecent] = useState<string | null>(null);
+  const [analyses] = useState(lireAnalysesDuMusee);
+  const personnelles = analyses.filter((analyse) => analyse.expositionPersonnelle);
 
-  // Lien direct vers /musee#inventaire : on attend que l'inventaire soit rendu ET que la
-  // mise en page au-dessus soit calculée (deux images), puis on saute sans animation.
+  // Lien direct vers /musee#inventaire : on attend que la galerie soit rendue
+  // ET que la mise en page au-dessus soit calculée (deux images), puis on saute sans animation.
   useEffect(() => {
     if (!fiches || !hash) return;
     let id = requestAnimationFrame(() => {
       id = requestAnimationFrame(() =>
-        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant", block: "start" }),
+        document.getElementById(hash === "#inventaire" ? "collection" : hash.slice(1))?.scrollIntoView({ behavior: "instant", block: "start" }),
       );
     });
     return () => cancelAnimationFrame(id);
@@ -50,24 +77,51 @@ export default function Musee() {
       .then(setFiches)
       .catch(() => setErreur(MESSAGE_HORS_LIGNE));
     evidenceApi.liste().then(setDossiers).catch(() => {});
+    museesApi
+      .musees()
+      .then(setMusees)
+      .catch(() => setErreurMusees(true));
   }, []);
+
+  function museeCree(musee: MuseeArchive) {
+    setMusees((liste) => [musee, ...(liste ?? [])]);
+    setRecent(musee.id);
+    rechargerDomaines();
+  }
 
   const dossierDe = (id: string) => dossiers.find((d) => d.fiche_id === id);
   const collectionDeFiche = (f: Fiche) => collectionDe(dossierDe(f.id)?.statut);
+  const salles = (domaines ?? []).map((salle) => ({
+    ...salle,
+    pieces: (fiches ?? []).filter((fiche) => fiche.domaine_id === salle.id),
+    musees: (musees ?? []).filter((musee) => musee.domaine_id === salle.id),
+    personnelles: personnelles.filter((analyse) => analyse.exposition?.domaine === salle.id),
+  }));
+  const salleActive = salles.find((salle) => salle.id === domaine);
 
   const visibles = useMemo(() => {
     const q = sansAccents(recherche.trim());
     return (fiches ?? []).filter((f) => {
+      if (f.domaine_id !== domaine) return false;
       const c = collectionDe(dossiers.find((d) => d.fiche_id === f.id)?.statut);
       if (filtre !== "toutes" && c?.cle !== filtre) return false;
       if (!q) return true;
-      return sansAccents(`${f.titre} ${f.promesse} ${f.annee}`).includes(q);
+      return sansAccents(`${f.titre} ${f.promesse} ${f.annee} ${domaineDeFiche(f, domaines ?? [])?.titre ?? ""}`).includes(q);
     });
-  }, [fiches, dossiers, filtre, recherche]);
+  }, [fiches, dossiers, domaines, domaine, filtre, recherche]);
 
   const compte = (cle: Filtre) =>
-    cle === "toutes" ? (fiches?.length ?? 0) : (fiches ?? []).filter((f) => collectionDeFiche(f)?.cle === cle).length;
+    cle === "toutes"
+      ? (salleActive?.pieces.length ?? 0)
+      : (salleActive?.pieces ?? []).filter((f) => collectionDeFiche(f)?.cle === cle).length;
   const ficheOuverte = fiches?.find((f) => f.id === ouverte) ?? null;
+
+  function choisirDomaine(id: string | null) {
+    setParams(id ? { domaine: id } : {}, { replace: true, preventScrollReset: true });
+    setFiltre("toutes");
+    setRecherche("");
+    requestAnimationFrame(() => document.getElementById(id ? "titre-domaine-actif" : "titre-domaines")?.focus());
+  }
 
   return (
     <main id="contenu" className="relative z-1">
@@ -85,8 +139,31 @@ export default function Musee() {
           Les réussites de l’Humanité, présentées comme des pièces de musée. Chacune rejoint une collection selon ce que
           ses sources démontrent réellement. Choisissez une vitrine pour entrer dans sa salle.
         </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button
+            type="button"
+            onClick={() => setCreation(true)}
+            disabled={!domaines?.length}
+            className="group relative inline-flex cursor-pointer items-center gap-2 bg-[linear-gradient(100deg,#f8e2ad,#d6ad5f)] px-5 py-3 font-medium text-onyx shadow-[0_0_30px_rgb(214_173_95/0.25)] transition-shadow hover:shadow-[0_0_50px_rgb(214_173_95/0.45)] disabled:cursor-default disabled:opacity-50"
+          >
+            <Plus size={16} className="transition-transform group-hover:rotate-90" aria-hidden="true" />
+            Créer un musée
+          </button>
+          
+        </div>
+        {erreurDomaines && <p className="mt-4 text-sm text-vermillon">Les domaines du Musée n’ont pas pu être chargés. {MESSAGE_HORS_LIGNE}</p>}
       </header>
 
+      {salleActive && (
+        <>
+      <div className="px-marge pt-6">
+        <button type="button" onClick={() => choisirDomaine(null)} className="inline-flex cursor-pointer items-center gap-2 text-sm text-os-2 hover:text-laiton-clair">
+          <ArrowLeft size={16} aria-hidden="true" /> Tous les domaines
+        </button>
+        <h2 id="titre-domaine-actif" tabIndex={-1} className="mt-4 scroll-mt-28 font-serif text-4xl text-laiton-clair">
+          {salleActive.titre}
+        </h2>
+      </div>
       {/* Commandes de la galerie : collections et recherche */}
       <section className="sticky top-20 z-20 px-marge py-4 backdrop-blur-md lg:top-16" aria-label="Filtrer la galerie">
         <div className="flex flex-col gap-4 border-y border-trait bg-onyx/70 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
@@ -130,11 +207,39 @@ export default function Musee() {
           {fiches ? `${visibles.length} pièce${visibles.length > 1 ? "s" : ""} affichée${visibles.length > 1 ? "s" : ""}` : ""}
         </p>
       </section>
+        </>
+      )}
 
       <section className="relative px-marge pt-10" id="collection" aria-label="Galerie des pièces">
         {erreur && <Avis texte={erreur} />}
         {!fiches && !erreur && <p className={chargement}>Inventaire en cours…</p>}
-        {fiches && visibles.length === 0 && (
+        {domaines && !salleActive && (
+          <>
+            <h2 id="titre-domaines" tabIndex={-1} className="mb-5 scroll-mt-28 font-serif text-3xl text-os">
+              Explorer par domaine
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {salles.map(({ id, titre, icone, pieces, musees: museesDuDomaine, personnelles: expositions }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => choisirDomaine(id)}
+                      className="group flex min-h-44 w-full cursor-pointer flex-col items-start border border-trait bg-linear-to-br from-onyx-2 to-onyx p-5 text-left transition-colors hover:border-laiton focus-visible:border-laiton sm:p-6"
+                    >
+                      <IconeDomaine cle={icone} size={26} strokeWidth={1.5} className="mb-5 text-laiton-clair" aria-hidden="true" />
+                      <span className="font-serif text-2xl text-os">{titre}</span>
+                      <span className="mt-2 flex w-full items-center justify-between gap-2 text-sm text-os-2">
+                        {pieces.length} salle{pieces.length > 1 ? "s" : ""} · {museesDuDomaine.length} musée{museesDuDomaine.length > 1 ? "s" : ""}
+                        {expositions.length > 0 && ` · ${expositions.length} exposition${expositions.length > 1 ? "s" : ""}`}
+                        <ArrowRight size={18} className="text-laiton-clair transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
+        {salleActive && salleActive.pieces.length > 0 && visibles.length === 0 && (
           <div className="py-20 text-center">
             <p className="font-serif text-avis text-os-2">Aucune pièce ne correspond à cette recherche.</p>
             <button
@@ -149,6 +254,7 @@ export default function Musee() {
             </button>
           </div>
         )}
+        {salleActive && (
         <m.ul layout className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {visibles.map((f) => (
@@ -165,7 +271,75 @@ export default function Musee() {
             ))}
           </AnimatePresence>
         </m.ul>
+        )}
+        {salleActive && (
+          <section className="mt-14" aria-labelledby="titre-musees-domaine">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-trait pb-4">
+              <div>
+                <p className={surtitre}>Ailes ouvertes depuis les archives</p>
+                <h3 id="titre-musees-domaine" className="mt-2 font-serif text-3xl text-os">
+                  Musées du domaine {salleActive.titre}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreation(true)}
+                className="inline-flex cursor-pointer items-center gap-2 border border-laiton px-4 py-2 text-sm text-laiton-clair transition-colors hover:bg-laiton/10"
+              >
+                <Plus size={14} aria-hidden="true" /> Créer un musée ici
+              </button>
+            </div>
+            {erreurMusees && <p className="mt-5 text-vermillon">Les musées n’ont pas pu être chargés. {MESSAGE_HORS_LIGNE}</p>}
+            {!musees && !erreurMusees && <p className={chargement}>Ouverture des ailes…</p>}
+            {musees && salleActive.musees.length === 0 && (
+              <p className="mt-5 text-os-2">Aucun musée n’a encore été créé dans ce domaine à partir d’une archive.</p>
+            )}
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {salleActive.musees.map((musee) => (
+                <li key={musee.id}>
+                  <CarteMusee musee={musee} domaine={salleActive} recent={musee.id === recent} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {!!salleActive?.personnelles.length && (
+          <section className="mt-8" aria-labelledby="titre-expositions-personnelles">
+            <h3 id="titre-expositions-personnelles" className="mb-1 font-serif text-2xl text-laiton-clair">
+              Mes expositions dans ce domaine
+            </h3>
+            <p className="mb-4 text-sm text-os-3">Créées par vous depuis « Mes analyses » : elles ne font pas partie des dossiers vérifiés du musée.</p>
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {salleActive.personnelles.map((analyse) => (
+                <li key={analyse.id}>
+                  <Link className="block h-full border border-trait bg-onyx-2 p-5 hover:border-laiton" to={`/musee/exposition/${encodeURIComponent(analyse.id)}`}>
+                    <span className="block text-xl text-os wrap-anywhere">{analyse.titre}</span>
+                    {analyse.exposition && <span className="mt-2 block text-sm text-os-2 wrap-anywhere">{analyse.exposition.phrase}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </section>
+
+      <AnimatePresence>
+        {creation && domaines && (
+          <CreerMusee
+            domaines={domaines}
+            domaineInitial={domaine}
+            onFermer={() => setCreation(false)}
+            onDomaineCree={rechargerDomaines}
+            onCree={(musee) => {
+              museeCree(musee);
+              // La fenêtre reste ouverte sur le message de réussite : on ouvre le domaine derrière.
+              setParams({ domaine: musee.domaine_id }, { replace: true, preventScrollReset: true });
+              setFiltre("toutes");
+              setRecherche("");
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {ficheOuverte && (

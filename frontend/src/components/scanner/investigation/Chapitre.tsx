@@ -11,12 +11,15 @@ interface Props {
   chapo?: ReactNode;
   /** Le visiteur peut réduire puis développer le détail du chapitre. */
   repliable?: boolean;
+  /** État initial d'un chapitre repliable : développé par défaut. */
+  ouvertAuDepart?: boolean;
   children: ReactNode;
 }
 
 /** Un chapitre du rapport : numéro d'archive, code de laboratoire, titre éditorial. */
-export default function Chapitre({ id, numero, code, titre, chapo, repliable = false, children }: Props) {
-  const [ouvert, setOuvert] = useState(true);
+export default function Chapitre({ id, numero, code, titre, chapo, repliable = false, ouvertAuDepart = true, children }: Props) {
+  // Un chapitre non repliable est toujours ouvert.
+  const [ouvert, setOuvert] = useState(!repliable || ouvertAuDepart);
   return (
     <section id={id} className="scroll-mt-28 pt-[14vh] first:pt-0" aria-labelledby={`${id}-titre`}>
       <header className={`grid gap-x-6 gap-y-4 border-t border-os pt-5 lg:grid-cols-12 ${revele}`} data-reveal>

@@ -155,4 +155,7 @@ export interface AnalyzeResponse {
   fiabilite?: Fiabilite | null;
   /** Ajouté par le client : où le rapport a été calculé. */
   origine?: "serveur" | "navigateur";
+  /** Archives MongoDB : identifiant de l'enquête archivée, ou message si l'archivage a échoué. */
+  analyse_id?: string | null;
+  archivage?: string | null;
 }

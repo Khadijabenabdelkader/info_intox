@@ -1,47 +1,49 @@
+import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import FiabiliteTexte from "./FiabiliteTexte";
+import ResumeEnquete from "./ResumeEnquete";
 import type { AnalyzeResponse } from "../../../types";
 import CartePreuves from "./CartePreuves";
 import Dissection from "./Dissection";
-import Evaluation from "./Evaluation";
 import { useDossiers } from "./dossiers";
-import Pieces from "./Pieces";
-import SalleExamen from "./SalleExamen";
+import EnregistrerAnalyse from "./EnregistrerAnalyse";
+import Evaluation from "./Evaluation";
+import Ouverture from "./Ouverture";
 import Verdict from "./Verdict";
 import Vides from "./Vides";
-import { numeroAff, statutAffirmation, TEINTE } from "./derive";
+import { numeroAff, ouvrirChapitre, statutAffirmation, TEINTE } from "./derive";
 
 const CHAPITRES = [
-  { id: "dossier-ouverture", n: "01", nom: "Salle d’examen" },
-  { id: "dossier-pieces", n: "02", nom: "Pièces" },
-  { id: "dossier-dissection", n: "03", nom: "Dissection" },
-  { id: "dossier-preuves", n: "04", nom: "Enquête visuelle" },
-  { id: "dossier-evaluation", n: "05", nom: "Niveau de preuve" },
-  { id: "dossier-vides", n: "06", nom: "À vérifier" },
-  { id: "dossier-verdict", n: "07", nom: "Mémoire" },
+  { id: "dossier-ouverture", n: "01", nom: "Ouverture" },
+  { id: "dossier-dissection", n: "02", nom: "Dissection" },
+  { id: "dossier-preuves", n: "03", nom: "Preuves" },
+  { id: "dossier-evaluation", n: "04", nom: "Évaluation" },
+  { id: "dossier-vides", n: "05", nom: "Les vides" },
+  { id: "dossier-verdict", n: "06", nom: "Verdict" },
 ];
 
 /**
- * Rapport d'investigation : sept chapitres, de l'entrée dans la salle d'examen à la
- * mémoire de l'enquête. Toutes les données viennent de POST /api/analyze.
+ * Rapport d'investigation : six chapitres qui racontent l'analyse, de l'ouverture du
+ * dossier au verdict. Toutes les données viennent de POST /api/analyze.
  */
 export default function Investigation({
   rapport: r,
   affirmationInitiale,
+  archiveId,
   onNouvelle,
 }: {
   rapport: AnalyzeResponse;
-  /** Affirmation à ouvrir d'emblée (analyse rouverte) ; sinon la première. */
   affirmationInitiale?: number | null;
-  /** Identifiant de l'analyse rouverte : sert de clé côté Scanner, pas encore affiché ici. */
+  /** Clé de l'analyse rouverte depuis Mes analyses (/scanner?analyse=…) : un nouvel enregistrement la met à jour. */
   archiveId?: string;
   onNouvelle: () => void;
 }) {
-  const [choisie, setChoisie] = useState<number | null>(
-    r.affirmations.some((x) => x.id === affirmationInitiale) ? affirmationInitiale! : (r.affirmations[0]?.id ?? null),
-  );
+  const [choisie, setChoisie] = useState<number | null>(affirmationInitiale ?? r.affirmations[0]?.id ?? null);
   const [chapitre, setChapitre] = useState(CHAPITRES[0].id);
   const a = r.affirmations.find((x) => x.id === choisie) ?? null;
   const rang = CHAPITRES.findIndex((c) => c.id === chapitre);
+  // Dossiers de sources du musée rattachés aux affirmations (lus par le Verdict).
   const dossierDe = useDossiers(r.preuves);
 
   // Le chapitre lu est celui qui traverse le milieu de l'écran.
@@ -57,7 +59,10 @@ export default function Investigation({
     return () => io.disconnect();
   }, []);
 
-  const aller = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const aller = (id: string) => {
+    ouvrirChapitre(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section id="rapport" className="mt-[14vh] scroll-mt-24 lg:grid lg:grid-cols-[9.5rem_1fr] lg:gap-x-12" aria-label="Rapport d’enquête">
@@ -120,13 +125,34 @@ export default function Investigation({
       </nav>
 
       <div className="min-w-0">
-        <SalleExamen r={r} choisie={choisie} onChoisir={setChoisie} />
-        <Pieces r={r} dossierDe={dossierDe} onChoisir={setChoisie} />
+        {r.fiabilite && <FiabiliteTexte fiabilite={r.fiabilite} />}
+        <ResumeEnquete affirmation={a} />
+        <Ouverture r={r} choisie={choisie} onChoisir={setChoisie} />
         <Dissection r={r} a={a} onChoisir={setChoisie} />
-        <CartePreuves r={r} a={a} dossierDe={dossierDe} onChoisir={setChoisie} />
-        <Evaluation r={r} a={a} dossierDe={dossierDe} onChoisir={setChoisie} />
-        <Vides r={r} dossierDe={dossierDe} />
+        <CartePreuves r={r} a={a} onChoisir={setChoisie} />
+        <Evaluation r={r} a={a} onChoisir={setChoisie} />
+        <Vides r={r} />
         <Verdict r={r} dossierDe={dossierDe} onNouvelle={onNouvelle} />
+        <EnregistrerAnalyse r={r} archiveId={archiveId} affirmation={a} />
+
+        {/* Après l'analyse, l'entraînement : trier soi-même des sources réelles. */}
+        <aside className="mt-16 flex flex-col gap-5 border border-cyan/30 bg-cyan/5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p className="font-mono text-micro tracking-catalogue text-cyan-pale uppercase">Exercer son esprit critique</p>
+            <p className="mt-2 font-serif text-2xl text-os">À votre tour de trier les preuves.</p>
+            <p className="mt-1 max-w-xl text-os-2">
+              Dans le Défi, classez de vraies sources : lesquelles soutiennent une affirmation, lesquelles ne prouvent rien, lesquelles la contredisent ?
+            </p>
+          </div>
+          <Link
+            to="/defi"
+            viewTransition
+            className="group inline-flex shrink-0 items-center gap-2 border border-cyan/60 px-5 py-3 font-serif text-xl font-semibold text-cyan-pale transition-colors hover:bg-cyan/10"
+          >
+            Relever le Défi
+            <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
+        </aside>
       </div>
     </section>
   );
