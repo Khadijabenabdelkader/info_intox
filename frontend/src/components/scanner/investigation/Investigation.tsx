@@ -24,8 +24,21 @@ const CHAPITRES = [
  * Rapport d'investigation : sept chapitres, de l'entrée dans la salle d'examen à la
  * mémoire de l'enquête. Toutes les données viennent de POST /api/analyze.
  */
-export default function Investigation({ rapport: r, onNouvelle }: { rapport: AnalyzeResponse; onNouvelle: () => void }) {
-  const [choisie, setChoisie] = useState<number | null>(r.affirmations[0]?.id ?? null);
+export default function Investigation({
+  rapport: r,
+  affirmationInitiale,
+  onNouvelle,
+}: {
+  rapport: AnalyzeResponse;
+  /** Affirmation à ouvrir d'emblée (analyse rouverte) ; sinon la première. */
+  affirmationInitiale?: number | null;
+  /** Identifiant de l'analyse rouverte : sert de clé côté Scanner, pas encore affiché ici. */
+  archiveId?: string;
+  onNouvelle: () => void;
+}) {
+  const [choisie, setChoisie] = useState<number | null>(
+    r.affirmations.some((x) => x.id === affirmationInitiale) ? affirmationInitiale! : (r.affirmations[0]?.id ?? null),
+  );
   const [chapitre, setChapitre] = useState(CHAPITRES[0].id);
   const a = r.affirmations.find((x) => x.id === choisie) ?? null;
   const rang = CHAPITRES.findIndex((c) => c.id === chapitre);

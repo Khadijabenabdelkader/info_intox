@@ -4,10 +4,11 @@ import { Link, useParams } from "react-router-dom";
 import { api, ErreurApi, MESSAGE_HORS_LIGNE } from "../services/api";
 import Artefact from "../components/Artefact";
 import Avis from "../components/Avis";
+import Pagination, { usePagination } from "../components/Pagination";
 import Statut from "../components/Statut";
 import { numero, romain, typo, vt } from "../outils";
 import { cartelInv, chargement, retour, revele, surtitre } from "../styles";
-import type { Fiche, ResumeEvidence } from "../types";
+import type { Fiche, ResumeEvidence, Source } from "../types";
 import { evidenceApi } from "../services/evidenceApi";
 import { TEINTE_STATUT, TYPES } from "../components/evidence/visuel";
 import Perdu from "./Perdu";
@@ -17,6 +18,13 @@ const coin = "absolute z-2 size-[18px] border-laiton";
 const suite = "group grid max-w-sm gap-[0.6rem]";
 const suiteTitre =
   "font-serif text-suite transition-[color,translate] duration-[0.4s,0.6s] ease-doux group-hover:text-laiton-clair";
+
+/** Nombre de sources affichées par page dans le dossier de preuves. */
+const PAR_PAGE = 6;
+/** Clé d'adresse propre à cette liste (?preuvesPage=2), distincte des autres paginations. */
+const CLE_PAGE = "preuvesPage";
+/** Liste vide stable tant que la fiche n'est pas chargée. */
+const AUCUNE_SOURCE: Source[] = [];
 
 export default function SalleRoute() {
   const { id = "" } = useParams();
@@ -28,6 +36,13 @@ type Etat = { t: "charge" } | { t: "ok"; fiche: Fiche } | { t: "absente" } | { t
 function Salle({ id }: { id: string }) {
   const [etat, setEtat] = useState<Etat>({ t: "charge" });
   const [toutes, setToutes] = useState<Fiche[]>([]);
+  // Pagination du dossier de preuves : appelée avant les retours anticipés (règle des hooks).
+  const {
+    visibles: sourcesVisibles,
+    page: pageCourante,
+    pages: nbPages,
+    allerA,
+  } = usePagination(etat.t === "ok" ? etat.fiche.sources : AUCUNE_SOURCE, PAR_PAGE, CLE_PAGE);
 
   useEffect(() => {
     api
@@ -62,6 +77,9 @@ function Salle({ id }: { id: string }) {
   const rang = toutes.findIndex((x) => x.id === f.id);
   const precedente = rang > 0 ? toutes[rang - 1] : null;
   const suivante = rang >= 0 && rang < toutes.length - 1 ? toutes[rang + 1] : null;
+
+  // Numéro global de la première source de la page (01, 02… continuent d'une page à l'autre).
+  const debut = (pageCourante - 1) * PAR_PAGE;
 
   return (
     <main id="contenu" className={page}>
@@ -120,37 +138,48 @@ function Salle({ id }: { id: string }) {
             </blockquote>
           </section>
 
-          <section className={revele} data-reveal aria-labelledby="t-dossier">
+          <section id="dossier" className={`${revele} scroll-mt-28`} data-reveal aria-labelledby="t-dossier">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-trait pb-4">
               <h2 id="t-dossier" className={surtitre}>
                 Dossier de preuves
               </h2>
               <Statut sources={f.sources} />
             </div>
+
             {f.sources.length > 0 && (
-              <ol>
-                {f.sources.map((s, i) => (
-                  <li key={s.id} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-trait py-4 wrap-anywhere">
-                    <span className="pt-1 font-mono text-etiquette text-laiton">{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <p className={`font-mono text-micro tracking-catalogue uppercase ${TYPES[s.type].texte}`}>
-                        {TYPES[s.type].nom}
-                      </p>
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-1 inline-flex items-baseline gap-1.5 font-serif text-[1.2rem]/snug transition-colors hover:text-laiton-clair"
-                      >
-                        {s.titre}
-                        <ExternalLink size={12} className="shrink-0 text-os-3" aria-label="(document original)" />
-                      </a>
-                      <p className="mt-0.5 font-mono text-[0.66rem] tracking-widest text-os-3">{s.editeur}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <p className="mt-3 text-[0.85rem] text-os-3" aria-live="polite">
+                  {f.sources.length} source{f.sources.length > 1 ? "s" : ""}
+                  {nbPages > 1 && ` · page ${pageCourante} sur ${nbPages}`}
+                </p>
+                <ol>
+                  {sourcesVisibles.map((s, i) => (
+                    <li key={s.id} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-trait py-4 wrap-anywhere">
+                      <span className="pt-1 font-mono text-etiquette text-laiton">
+                        {String(debut + i + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <p className={`font-mono text-micro tracking-catalogue uppercase ${TYPES[s.type].texte}`}>
+                          {TYPES[s.type].nom}
+                        </p>
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-flex items-baseline gap-1.5 font-serif text-[1.2rem]/snug transition-colors hover:text-laiton-clair"
+                        >
+                          {s.titre}
+                          <ExternalLink size={12} className="shrink-0 text-os-3" aria-label="(document original)" />
+                        </a>
+                        <p className="mt-0.5 font-mono text-[0.66rem] tracking-widest text-os-3">{s.editeur}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <Pagination page={pageCourante} pages={nbPages} onChange={allerA} cible="dossier" />
+              </>
             )}
+
             {!f.sources.some((s) => s.directe) && (
               <div className="grid grid-cols-1 items-center justify-items-start gap-8 pt-8 sm:grid-cols-[auto_1fr] sm:justify-items-stretch">
                 {/* Tampon d'archives : frappé quand le dossier entre dans le champ */}

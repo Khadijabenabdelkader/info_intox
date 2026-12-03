@@ -1,14 +1,14 @@
 import { m } from "framer-motion";
-import { Archive, LoaderCircle, ScanSearch, TriangleAlert } from "lucide-react";
+import { LoaderCircle, ScanSearch, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import Protocole from "../components/scanner/Protocole";
-import BandeauMode from "../components/BandeauMode";
 import Investigation from "../components/scanner/investigation/Investigation";
-import { memoriserEnquete } from "../services/enquete";
-import { analyserTexte, ErreurAnalyse, LIMITES, valider } from "../services/analysisApi";
+import BandeauMode from "../components/BandeauMode";
+import { lireAnalyses } from "../services/analysesSauvegardees";
+import { analyser } from "../services/analyse";
+import { ErreurAnalyse, LIMITES, valider } from "../services/analysisApi";
 import { api, MESSAGE_HORS_LIGNE } from "../services/api";
-import { archivesApi } from "../services/archivesApi";
 import { surtitre, surtitreBase } from "../styles";
 import type { AnalyzeResponse, Fiche } from "../types";
 import { NOMS, titrePage } from "../textes";
@@ -16,7 +16,7 @@ import { NOMS, titrePage } from "../textes";
 type Etat =
   | { t: "repos" }
   | { t: "analyse" }
-  | { t: "ok"; rapport: AnalyzeResponse }
+  | { t: "ok"; rapport: AnalyzeResponse; archiveId?: string }
   | { t: "erreur"; message: string };
 
 /**
@@ -27,7 +27,7 @@ type Etat =
 function EnqueteEnCours({ ecoule, longueur }: { ecoule: number; longueur: number }) {
   const etapes = [
     { nom: "Texte transmis au laboratoire", etat: `${longueur} caractères envoyés`, fait: true },
-    { nom: "Analyse par le moteur d’intelligence artificielle", etat: `en cours · ${ecoule.toFixed(1)} s`, fait: false, actif: true },
+    { nom: "Analyse par l’IA (repli sur les règles locales si elle ne répond pas)", etat: `en cours · ${ecoule.toFixed(1)} s`, fait: false, actif: true },
     { nom: "Vérification mot pour mot des extraits et calcul du niveau de preuve", etat: "livrés avec la réponse du serveur", fait: false },
   ];
   return (
@@ -67,7 +67,8 @@ const champ =
   "w-full rounded-none border bg-onyx-2/70 px-4 py-3 text-os transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-os-3 placeholder:italic focus:bg-onyx-3/85 focus:shadow-[0_0_0_1px_rgb(95_227_255/0.35),0_0_36px_rgb(95_227_255/0.18)] focus:outline-none disabled:opacity-60";
 
 export default function Scanner() {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const [affirmationSauvegardee, setAffirmationSauvegardee] = useState<number | null>(null);
   const [titre, setTitre] = useState("");
   const [texte, setTexte] = useState("");
   const [ficheId, setFicheId] = useState<string | null>(null);
@@ -86,6 +87,22 @@ export default function Scanner() {
   useEffect(() => {
     document.title = titrePage(NOMS.analyseur);
     api.fiches().then(setFiches).catch(() => {});
+    const archive = params.get("analyse");
+    setAffirmationSauvegardee(null);
+    if (archive) {
+      try {
+        const sauvegarde = lireAnalyses().find((item) => item.id === archive);
+        if (!sauvegarde) throw new Error("Analyse introuvable");
+        setTitre(sauvegarde.titre);
+        setTexte(sauvegarde.rapport.texte);
+        setFicheId(null);
+        setAffirmationSauvegardee(sauvegarde.affirmationId);
+        setEtat({ t: "ok", rapport: { ...sauvegarde.rapport, titre: sauvegarde.titre }, archiveId: sauvegarde.id });
+      } catch {
+        setEtat({ t: "erreur", message: "Cette analyse n’est pas enregistrée dans ce navigateur." });
+      }
+      return () => requete.current?.abort();
+    }
     const id = params.get("fiche");
     if (id)
       api
@@ -98,30 +115,6 @@ export default function Scanner() {
         .catch(() => {});
     return () => requete.current?.abort();
   }, [params]);
-
-  // Analyse archivée : /scanner?analyse=<id> la rouvre depuis les Archives (après une
-  // actualisation, ou depuis un lien), sans relancer l'IA.
-  const analyseId = params.get("analyse");
-  const dejaAffichee = etat.t === "ok" && etat.rapport.analyse_id === analyseId;
-  useEffect(() => {
-    if (!analyseId || dejaAffichee) return;
-    let vivant = true;
-    archivesApi
-      .lire(analyseId)
-      .then((a) => {
-        if (!vivant) return;
-        setTitre(a.titre ?? "");
-        setTexte(a.texte);
-        setFicheId(a.fiche_id);
-        setEtat({ t: "ok", rapport: a.rapport });
-      })
-      .catch(() => {
-        if (vivant) setEtat({ t: "erreur", message: "Cette enquête n’a pas pu être retrouvée dans les archives." });
-      });
-    return () => {
-      vivant = false;
-    };
-  }, [analyseId, dejaAffichee]);
 
   // Durée réelle de l'analyse en cours (aucune étape simulée).
   useEffect(() => {
@@ -146,6 +139,7 @@ export default function Scanner() {
   const lancer = (e?: FormEvent) => {
     e?.preventDefault();
     setSoumis(true);
+    setAffirmationSauvegardee(null);
     const fautes = valider({ titre, texte });
     if (fautes.texte || fautes.titre) {
       zone.current?.focus();
@@ -157,14 +151,8 @@ export default function Scanner() {
     setDepart(Date.now());
     setMaintenant(Date.now());
     setEtat({ t: "analyse" });
-    analyserTexte({ titre, texte, fiche_id: ficheId }, ctrl.signal)
-      .then((rapport) => {
-        // La salle des défis s'ouvre sur l'invention examinée (identifiants seulement).
-        memoriserEnquete(rapport, ficheId);
-        setEtat({ t: "ok", rapport });
-        // L'adresse garde l'identifiant d'archive : une actualisation retrouve ce rapport.
-        if (rapport.analyse_id) setParams({ analyse: rapport.analyse_id }, { replace: true });
-      })
+    analyser({ titre, texte, fiche_id: ficheId }, ctrl.signal)
+      .then((rapport) => setEtat({ t: "ok", rapport }))
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setEtat({ t: "erreur", message: err instanceof ErreurAnalyse ? err.message : MESSAGE_HORS_LIGNE });
@@ -177,7 +165,6 @@ export default function Scanner() {
 
   const nouvelle = () => {
     setEtat({ t: "repos" });
-    if (params.get("analyse")) setParams({}, { replace: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => zone.current?.focus(), 400);
   };
@@ -326,7 +313,7 @@ export default function Scanner() {
               <m.button
                 type="submit"
                 whileTap={{ scale: 0.97 }}
-                className="group relative inline-flex cursor-pointer items-center justify-center gap-3 bg-os px-7 py-4 font-mono text-[0.75rem] font-medium tracking-etiquette text-onyx uppercase transition-[background-color,translate] duration-350 ease-doux enabled:hover:-translate-y-0.5 enabled:hover:bg-laiton-clair disabled:cursor-wait"
+                className="group relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-end bg-os px-4 py-2 font-serif text-base font-semibold leading-tight text-onyx transition-[background-color,translate] duration-350 ease-doux enabled:hover:-translate-y-0.5 enabled:hover:bg-laiton-clair disabled:cursor-wait sm:self-auto"
               >
                 {enCours ? (
                   <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
@@ -337,9 +324,6 @@ export default function Scanner() {
                 {enCours && <span className="pointer-events-none absolute -inset-1 animate-ping border border-cyan/60" aria-hidden="true" />}
               </m.button>
             </div>
-            <p className="mt-4 text-right text-[0.78rem] text-os-3">
-              Chaque analyse est conservée dans les {NOMS.archives.toLowerCase()} du musée, visibles par tous les visiteurs : n’y soumettez pas de texte personnel.
-            </p>
           </fieldset>
 
           {etat.t === "erreur" && (
@@ -379,31 +363,13 @@ export default function Scanner() {
 
       {enCours && <EnqueteEnCours ecoule={ecoule} longueur={texte.trim().length} />}
       {etat.t === "ok" && (
-        <p
-          role="status"
-          className={`mt-[10vh] flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 pl-4 text-[0.9rem] ${
-            etat.rapport.analyse_id ? "border-cyan/60 text-os-2" : "border-vermillon/70 text-os-2"
-          }`}
-        >
-          <Archive size={14} className={etat.rapport.analyse_id ? "text-cyan-pale" : "text-vermillon"} aria-hidden="true" />
-          {etat.rapport.analyse_id ? (
-            <>
-              Enquête archivée dans les {NOMS.archives.toLowerCase()} du musée.
-              <Link to={`/archives/${encodeURIComponent(etat.rapport.analyse_id)}`} viewTransition className="font-mono text-micro tracking-catalogue text-cyan-pale uppercase hover:underline">
-                Voir dans les archives →
-              </Link>
-            </>
-          ) : (
-            (etat.rapport.archivage ?? "Cette enquête n’a pas été archivée.")
-          )}
-        </p>
+        <>
+          <div className="mt-16">
+            <BandeauMode rapport={etat.rapport} />
+          </div>
+          <Investigation key={etat.archiveId ?? etat.rapport.duree_ms + etat.rapport.texte} rapport={etat.rapport} archiveId={etat.archiveId} affirmationInitiale={affirmationSauvegardee} onNouvelle={nouvelle} />
+        </>
       )}
-      {etat.t === "ok" && (
-        <div className="mt-6">
-          <BandeauMode rapport={etat.rapport} />
-        </div>
-      )}
-      {etat.t === "ok" && <Investigation key={etat.rapport.duree_ms + etat.rapport.texte} rapport={etat.rapport} onNouvelle={nouvelle} />}
     </main>
   );
 }

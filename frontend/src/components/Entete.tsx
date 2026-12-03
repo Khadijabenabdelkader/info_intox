@@ -13,14 +13,14 @@ function heureDuCoffre() {
 
 const LIENS = [
   { vers: "/musee", nom: NOMS.musee, sous: "La galerie des pièces" },
-  { vers: "/archives", nom: NOMS.archives, sous: "Les enquêtes sauvegardées" },
+  { vers: "/archives", nom: NOMS.archives, sous: NOMS.carte },
   { vers: "/scanner", nom: NOMS.analyseur, sous: "Le laboratoire" },
   { vers: "/defi", nom: NOMS.defi, sous: "L’épreuve des preuves" },
 ];
 
 /** Lien de navigation : un filet lumineux se déroule sous le lien survolé ou actif. */
 const lien =
-  "relative font-mono text-[0.72rem] uppercase tracking-etiquette text-os-2 transition-colors duration-300 hover:text-os [&.active]:text-cyan-pale after:absolute after:inset-x-0 after:-bottom-[0.4rem] after:h-px after:origin-right after:scale-x-0 after:bg-[linear-gradient(90deg,var(--color-cyan),var(--color-laiton))] after:transition-transform after:duration-500 after:ease-doux hover:after:origin-left hover:after:scale-x-100 [&.active]:after:origin-left [&.active]:after:scale-x-100";
+  "relative font-sans text-[0.78rem] font-medium uppercase tracking-[0.12em] text-os-2 transition-colors duration-300 hover:text-os [&.active]:text-cyan-pale after:absolute after:inset-x-0 after:-bottom-[0.4rem] after:h-px after:origin-right after:scale-x-0 after:bg-[linear-gradient(90deg,var(--color-cyan),var(--color-laiton))] after:transition-transform after:duration-500 after:ease-doux hover:after:origin-left hover:after:scale-x-100 [&.active]:after:origin-left [&.active]:after:scale-x-100";
 
 export default function Entete() {
   const [heure, setHeure] = useState(heureDuCoffre);
@@ -45,14 +45,12 @@ export default function Entete() {
           to="/"
           viewTransition
           onClick={() => setOuvert(false)}
-          className="group/marque inline-flex items-baseline gap-[0.45rem] justify-self-start font-mono text-xs font-medium tracking-[0.2em] uppercase"
+          className="group/marque inline-flex items-baseline gap-[0.45rem] justify-self-start font-sans text-base font-medium tracking-[0.025em]"
           aria-label={`${NOMS.site}, retour au Cœur de l’Humanité`}
         >
-          <span
-            className="relative size-[0.7rem] self-center rounded-full border border-cyan shadow-[0_0_12px_rgb(95_227_255/0.6)] after:absolute after:inset-0.5 after:rounded-full after:bg-cyan after:transition-transform after:duration-600 after:ease-doux group-hover/marque:after:scale-30"
-            aria-hidden="true"
-          />
+          
           <span>VériFutur</span>
+          <em className="font-sans text-sm font-medium tracking-[0.08em] text-laiton-clair not-italic">2046</em>
         </Link>
 
         <nav className="hidden gap-8 lg:flex" aria-label="Navigation principale">
@@ -73,7 +71,7 @@ export default function Entete() {
           onClick={() => setOuvert((o) => !o)}
           aria-expanded={ouvert}
           aria-controls="menu-mobile"
-          className="inline-flex cursor-pointer items-center gap-2 justify-self-end border border-trait px-3 py-2 font-mono text-micro tracking-catalogue text-os-2 uppercase transition-colors hover:border-cyan hover:text-os lg:hidden"
+          className="inline-flex cursor-pointer items-center gap-2 justify-self-end border border-trait px-3 py-2 font-sans text-xs tracking-catalogue text-os-2 uppercase transition-colors hover:border-cyan hover:text-os lg:hidden"
         >
           {ouvert ? <X size={14} aria-hidden="true" /> : <Menu size={14} aria-hidden="true" />}
           {ouvert ? "Fermer" : "Menu"}
@@ -107,7 +105,7 @@ export default function Entete() {
                     className="group flex items-baseline gap-4 border-b border-trait py-4 [&.active]:text-cyan-pale"
                   >
                     <span className="font-mono text-micro text-cyan">0{i + 1}</span>
-                    <span className="font-serif text-[2.6rem]/none">{l.nom}</span>
+                    <span className="font-sans text-[2.25rem]/none font-medium">{l.nom}</span>
                     <span className="ml-auto hidden font-mono text-micro tracking-catalogue text-os-3 uppercase sm:inline">{l.sous}</span>
                   </NavLink>
                 </m.li>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Ambiance from "./components/Ambiance";
 import Entete from "./components/Entete";
+import PiedDePage from "./components/PiedDePage";
 import Intro from "./components/Intro";
 import { useRevelations } from "./hooks";
 import { mouvementReduit } from "./outils";
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/salle/:id" element={<Salle />} />
         <Route path="*" element={<Perdu />} />
       </Routes>
+      <PiedDePage />
 <ConservateurButton />
       {intro && <Intro onFin={entrer} />}    </>);
 }

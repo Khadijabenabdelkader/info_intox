@@ -9,6 +9,7 @@ export const NOMS = {
   coeur: "Le Cœur de l’Humanité",
   musee: "Le Musée",
   archives: "Archives",
+    carte: "Carte des preuves",
   analyseur: "Analyseur de vérité",
   defi: "Défi",
 } as const;

@@ -558,10 +558,11 @@ function Partie({ inv, niveau, troisD, calme }: { inv: Investigation; niveau: Ni
     id: s.id,
     nature: natureDe(s),
     couleur: NATURES[natureDe(s)].couleur,
-    // La zone justifiée n'est transmise à la scène qu'après validation.
-    zone: prog.phase === "revelation" ? inv.attentes[s.id].zone : undefined,
+    // La zone justifiée n'est jamais transmise à la scène : la révélation montre le verdict,
+    // la justification détaillée reste dans le rapport d'enquête.
+    zone: undefined,
   }));
-  const mode: ModeChambre = prog.phase === "decouverte" ? "decouverte" : prog.phase === "revelation" ? "architecture" : "salle";
+  const mode: ModeChambre = prog.phase === "decouverte" ? "decouverte" : "salle";
   const source = inv.sources.find((s) => s.id === ouverte) ?? null;
   const bonus = construireDefi(inv.fiche, inv.affirmation.id).pret
     ? `/defi?fiche=${encodeURIComponent(inv.fiche.id)}&affirmation=${encodeURIComponent(inv.affirmation.id)}&mode=trial`
@@ -607,7 +608,7 @@ function Partie({ inv, niveau, troisD, calme }: { inv: Investigation; niveau: Ni
       />
     );
   else if (prog.phase === "revelation")
-    contenu = <Revelation inv={inv} placements={prog.placements} troisD={troisD} onRapport={() => maj({ ...prog, phase: "rapport" }, true)} />;
+    contenu = <Revelation inv={inv} placements={prog.placements} onRapport={() => maj({ ...prog, phase: "rapport" }, true)} />;
   else
     contenu = (
       <Rapport
@@ -632,7 +633,7 @@ function Partie({ inv, niveau, troisD, calme }: { inv: Investigation; niveau: Ni
         onChoisir={examiner}
         calme={calme}
         interactif={prog.phase === "decouverte"}
-        voile={prog.phase === "decouverte" ? 0 : prog.phase === "revelation" ? 0.2 : prog.phase === "preparation" ? 0.3 : 0.72}
+        voile={prog.phase === "decouverte" ? 0 : prog.phase === "revelation" ? 0.55 : prog.phase === "preparation" ? 0.3 : 0.72}
       />
       <AnimatePresence mode="wait">
         <m.div

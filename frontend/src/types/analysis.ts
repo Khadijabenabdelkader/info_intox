@@ -37,6 +37,17 @@ export interface Axe {
 
 export type Categorie = "bien_documente" | "a_verifier" | "peu_documente";
 
+/** Fourchette du score : ce qui reste incertain, chiffré. */
+export interface Incertitude {
+  niveau: number;
+  ecart_type: number;
+  bas: number;
+  haut: number;
+  bas_pourcentage: number;
+  haut_pourcentage: number;
+  explication: string;
+}
+
 export interface Fiabilite {
   version: string;
   mode: ModeAnalyse;
@@ -46,6 +57,8 @@ export interface Fiabilite {
   categorie: Categorie;
   categorie_libelle: string;
   avertissement: string;
+  /** Absente des rapports archivés avant son ajout. */
+  incertitude?: Incertitude;
 }
 
 export interface Repli {
@@ -136,16 +149,10 @@ export interface AnalyzeResponse {
   modele: string;
   duree_ms: number;
   avertissement: string;
-  /** Mode réellement utilisé par le serveur, raison du repli éventuel, fiabilité documentaire.
-   *  Facultatifs : une enquête archivée avant leur ajout n'en a pas. */
+  /** Ajouts du moteur commun (absents d'un ancien serveur). */
   mode?: ModeAnalyse;
   repli?: Repli | null;
   fiabilite?: Fiabilite | null;
-  /** Archives des enquêtes (MongoDB) : identifiant de l'analyse archivée, ou message si
-   *  l'archivage a échoué (l'analyse est affichée, mais pas conservée). */
-  analyse_id?: string | null;
-  archivage?: string | null;
-  /** Où le rapport a été calculé : par le serveur, ou par le moteur local du navigateur
-   *  (src/moteur, jamais archivé dans MongoDB). Absent : rapport du serveur. */
+  /** Ajouté par le client : où le rapport a été calculé. */
   origine?: "serveur" | "navigateur";
 }

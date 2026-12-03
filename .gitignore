@@ -3,4 +3,8 @@ dist/
 .venv/
 __pycache__/
 .env
-.env.local
+.env.*
+!.env.example
+frontend/.pnpm-store/
+*.pyc
+.pytest_cache/

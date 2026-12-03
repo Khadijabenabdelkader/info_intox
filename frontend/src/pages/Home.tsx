@@ -76,7 +76,6 @@ export default function Home() {
         <Collections />
         <Manifeste />
         <Laboratoire />
-        <Sortie />
       </main>
     </MotionConfig>
   );
@@ -400,43 +399,5 @@ function Laboratoire() {
         </div>
       </div>
     </section>
-  );
-}
-
-function Sortie() {
-  const [sante, setSante] = useState<Sante | null | "hors-ligne">(null);
-  useEffect(() => {
-    api
-      .sante()
-      .then(setSante)
-      .catch(() => setSante("hors-ligne"));
-  }, []);
-  return (
-    <footer className="relative z-1 px-marge pt-[14vh] pb-8">
-      <p className={`font-serif text-sortie ${revele}`} data-reveal>
-        La prochaine salle
-        <br />
-        reste <em className="text-laiton-clair">à inventer.</em>
-      </p>
-      <div className="mt-[10vh] flex flex-wrap justify-between gap-6 border-t border-trait pt-5 font-mono text-micro tracking-catalogue text-os-3 uppercase">
-        <p>VériFutur 2046 · Musée des réussites extraordinaires de l’Humanité</p>
-        <p>
-          {sante === null && "Liaison avec le coffre…"}
-          {sante === "hors-ligne" && (
-            <>
-              <span className={pointEteint} aria-hidden="true" />
-              Coffre hors ligne
-            </>
-          )}
-          {sante && sante !== "hors-ligne" && (
-            <>
-              <span className={pointAllume} aria-hidden="true" />
-              Coffre connecté · Analyse IA {sante.ia ? "active" : "en veille"}
-            </>
-          )}
-        </p>
-        <p>Nuit de l’Info</p>
-      </div>
-    </footer>
   );
 }

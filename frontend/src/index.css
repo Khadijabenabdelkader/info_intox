@@ -1,11 +1,10 @@
 /* ==========================================================================
-   TIME VAULT 2046 — Musée des réussites extraordinaires de l'Humanité
+   VériFutur 2046 — Musée des réussites extraordinaires de l'Humanité
    Tailwind CSS v4 : les tokens vivent dans @theme, le style dans les composants.
    Ce fichier ne garde que ce que les utilitaires ne savent pas exprimer.
    ========================================================================== */
 
 @import "tailwindcss";
-/* Jetons du Conservateur de la Vérité (bouton flottant et dialogue). */
 @import "./styles/module-palette.css";
 
 /* Le hall joue ses animations d'arrivée une fois la porte du coffre ouverte. */
@@ -37,7 +36,7 @@
   --color-vermillon: #ff5c3d;
 
   /* Typographies */
-  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Inter Tight", system-ui, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
@@ -56,9 +55,6 @@
   --text-perdu: clamp(3rem, 9vw, 9rem);
   --text-perdu--line-height: 0.9;
   --text-perdu--letter-spacing: -0.035em;
-  --text-inventaire: clamp(3rem, 8vw, 8rem);
-  --text-inventaire--line-height: 0.9;
-  --text-inventaire--letter-spacing: -0.03em;
   --text-aile: clamp(2.6rem, 6vw, 6rem);
   --text-aile--line-height: 0.95;
   --text-aile--letter-spacing: -0.025em;
@@ -334,4 +330,26 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+
+/* La typographie éditoriale commence après la scène d’accueil. */
+:where(main:not(.museum-home), .museum-home > :not([aria-labelledby="titre-core"]), .vault-verifier) :is(h1, h2, h3, .text-sortie) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  text-wrap: balance;
+}
+:where(main:not(.museum-home), .museum-home > :not([aria-labelledby="titre-core"]), .vault-verifier) :is(button, a:not([class*="font-mono"])) {
+  font-family: var(--font-sans);
+}
+.museum-home footer .text-sortie {
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: .95;
+  letter-spacing: -.035em;
+}
+
+:where(main:not(.museum-home), .museum-home > :not([aria-labelledby="titre-core"])) .font-mono.uppercase {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
 }
