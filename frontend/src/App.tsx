@@ -15,7 +15,10 @@ import ExpositionPersonnelle from "./pages/ExpositionPersonnelle";
 import MuseeArchive from "./pages/MuseeArchive";
 import Challenge from "./pages/Challenge";
 import Archives from "./pages/Archives";
+import Preuves from "./pages/Preuves";
 import ConservateurButton from "./components/ConservateurButton";
+import CarteInventions from "./pages/CarteInventions";
+import Visite from "./pages/Visite";
 
 /** /challenge → /defi, avec la même sélection (?fiche=…&affirmation=…). */
 function VersDefi() {
@@ -60,6 +63,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/musee" element={<Musee />} />
+        <Route path="/musee/visite" element={<CarteInventions />} />
+        <Route path="/musee/visite/:id" element={<Visite />} />
+        
         <Route path="/musee/exposition/:id" element={<ExpositionPersonnelle />} />
         <Route path="/musee/musees/:id" element={<MuseeArchive />} />
         <Route path="/scanner" element={<Scanner />} />
@@ -68,6 +74,8 @@ export default function App() {
         <Route path="/challenge" element={<VersDefi />} />
         <Route path="/archives" element={<Archives />} />
         <Route path="/archives/:id" element={<Archives />} />
+        <Route path="/preuves" element={<Preuves />} />
+        <Route path="/preuves/:id" element={<Preuves />} />
         <Route path="/salle/:id" element={<Salle />} />
         <Route path="*" element={<Perdu />} />
       </Routes>

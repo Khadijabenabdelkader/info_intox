@@ -57,6 +57,11 @@ export default function BandeauMode({ rapport, score = true }: { rapport: Analyz
             <span className="font-semibold">Pourquoi :</span> {pourquoi}
           </p>
         )}
+        {rapport.reutilise && (
+          <p className="mt-2 text-xs text-os-3" data-reutilise="">
+            Cette analyse existe déjà. Voici le résultat enregistré précédemment.
+          </p>
+        )}
       </div>
     </section>
   );

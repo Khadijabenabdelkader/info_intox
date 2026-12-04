@@ -1,12 +1,12 @@
 import { m, useReducedMotion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { incertitude } from "../../../moteur/fiabilite";
 import methode from "../../../moteur/methode.json";
 
 function pct(x: number) {
   return Math.round(x * 100);
 }
-import type { Axe, Categorie, Fiabilite } from "../../../types";
+import type { Axe, Categorie, Decomposition, Fiabilite } from "../../../types";
 
 const SEUILS = [
   { valeur: pct(methode.seuils.peu_documente), libelle: "peu documenté" },
@@ -29,20 +29,23 @@ function lectureIncertitude(largeur: number) {
 }
 
 /**
- * Fiabilité estimée du texte entier : le score des six critères, sa fourchette d'incertitude,
+ * Fiabilité estimée du texte entier : le score des critères (six, plus la confrontation aux sources quand elle a eu lieu), sa fourchette d'incertitude,
  * les indices qui l'ont fait bouger et la méthode de calcul. Tout vient de r.fiabilite
  * (backend/app/services/fiabilite.py) : rien n'est recalculé ni inventé ici.
  */
 export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite }) {
   const reduit = useReducedMotion();
   const t = TEINTE[f.categorie];
-  // Fourchette : celle du serveur si elle est fournie, sinon recalculée avec la même formule
-  // (moteur/fiabilite.ts) à partir des lois Beta déjà présentes dans le rapport.
+  // Fourchette : celle du serveur (calculée sur le score brut puis bornée par le plafond). Pour une
+  // analyse archivée avant son ajout, recalculée avec la même formule (moteur/fiabilite.ts).
   const poids = f.axes.reduce((total, axe) => total + axe.poids, 0);
   const inc = f.incertitude ?? (poids > 0 && f.axes.every((axe) => axe.alpha > 0 && axe.beta > 0)
-    ? incertitude(f.axes, f.score, poids)
+    ? incertitude(f.axes, f.score, f.plafond ?? null)
     : undefined);
   const nbIndices = f.axes.reduce((n, a) => n + a.observations.length, 0);
+  const confrontation = f.axes.some((a) => a.cle === "preuves" || a.cle === "references");
+  const nbCriteres = ({ 6: "six", 7: "sept", 8: "huit" } as Record<number, string>)[f.axes.length] ?? String(f.axes.length);
+  const d = f.decomposition;
 
   return (
     <section aria-labelledby="fiabilite-titre" className="mb-12 border border-trait bg-onyx/80 p-6 sm:p-9">
@@ -63,7 +66,24 @@ export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite 
               <span className="block text-[0.92rem] text-os-3">{lectureIncertitude(inc.haut - inc.bas)}</span>
             </p>
           )}
-          <p className="mt-3 text-sm text-os-2">Le score estime la qualité de la documentation du texte. Pour vérifier l’affirmation, consultez les sources et les points à examiner.</p>
+          <p className="mt-3 text-sm text-os-2">
+            {confrontation
+              ? "Le score combine la documentation du texte et sa confrontation aux sources réellement consultées."
+              : "Le score estime la qualité de la documentation du texte : aucune affirmation n’a pu être confrontée à une source."}
+          </p>
+          {f.plancher != null && (
+            <p className="mt-2 border-l-2 border-laiton-clair pl-3 text-sm text-os">
+              Analyse archivée avec une méthode antérieure (moteur 3.1) : le score avait été relevé au minimum de {pct(f.plancher)} %
+              ({d?.plancher?.motif ?? "une source réelle confirmait le contenu"}). Ce minimum a été supprimé depuis : relancer
+              l’analyse donne le score de la méthode actuelle.
+            </p>
+          )}
+          {f.plafond != null && (
+            <p className="mt-2 border-l-2 border-vermillon pl-3 text-sm text-os">
+              Score plafonné à {pct(f.plafond)} % :{" "}
+              {d?.plafonds.length ? d.plafonds[0].motif : "une affirmation est contredite par une source"}.
+            </p>
+          )}
         </div>
 
         {/* Échelle 0–100 : bande = fourchette, trait = score, repères = seuils des catégories */}
@@ -103,8 +123,24 @@ export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite 
         </div>
       </div>
 
+      {f.raisons && f.raisons.length > 0 && (
+        <div className="mt-10">
+          <h3 className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Pourquoi ce score</h3>
+          <ol className="mt-3 grid gap-2.5">
+            {f.raisons.map((x, i) => (
+              <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-2 text-[0.98rem]/relaxed text-os-2">
+                <span className="font-serif text-lg/6 text-laiton-clair">{i + 1}.</span>
+                <span>{x}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {d && <BilanVerification d={d} />}
+
       <h3 className="mt-10 font-mono text-micro tracking-catalogue text-os-3 uppercase">
-        Les six critères · {nbIndices} indice{nbIndices > 1 ? "s" : ""} relevé{nbIndices > 1 ? "s" : ""} dans le texte
+        Les {nbCriteres} critères · {nbIndices} indice{nbIndices > 1 ? "s" : ""} relevé{nbIndices > 1 ? "s" : ""} dans le texte
       </h3>
       <ul className="mt-3 border-t border-trait">
         {f.axes.map((a) => (
@@ -125,11 +161,18 @@ export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite 
               : "Les règles locales du laboratoire (l’IA n’a pas été utilisée pour ce rapport) relèvent les sources citées, les chiffres, les formulations sensationnalistes et les appels à partager."}
           </li>
           <li>
-            <strong className="text-os">2. Compter pour ou contre.</strong> Chaque indice compte « pour » ou « contre » l’un des six critères. Un critère part de 50 % (aucune information), puis suit une loi Beta : chaque indice « pour » le fait monter, chaque indice « contre » le fait baisser.
+            <strong className="text-os">2. Compter pour ou contre.</strong> Chaque indice compte « pour » ou « contre » l’un des {nbCriteres} critères. Un critère part de 50 % (aucune information), puis suit une loi Beta : chaque indice « pour » le fait monter, chaque indice « contre » le fait baisser.
+            {confrontation && (
+              <>
+                {" "}
+                La référence et le contenu sont comptés séparément. Référence bibliographique : chaque élément (DOI, année, revue, auteurs, titre) compte une seule fois, conforme à la notice Crossref +1, erroné −2. Contenu scientifique : chaque affirmation compte une fois, confirmée par le texte de l’article +1, partiellement +½, contredite −1 (−2 si une valeur est fausse) ; une affirmation non vérifiable ne compte ni pour ni contre.
+              </>
+            )}
           </li>
           <li>
-            <strong className="text-os">3. Combiner.</strong> Le score est la moyenne des six critères, pondérée :{" "}
-            {f.axes.map((a) => `${a.libelle.toLowerCase()} ${pct(a.poids)} %`).join(", ")}. L’IA ne choisit jamais le score : une formule fixe le calcule.
+            <strong className="text-os">3. Combiner.</strong> Le score est la moyenne des {nbCriteres} critères, pondérée :{" "}
+            {f.axes.map((a) => `${a.libelle.toLowerCase()} ${pct(a.poids / poids)} %`).join(", ")}. L’IA ne choisit jamais le score : une formule fixe le calcule.
+            {" "}Des plafonds empêchent qu’une absence de preuve passe pour une preuve : une contradiction limite le score à {pct(methode.verification.plafond_contradiction)} % ({pct(methode.verification.plafond_contradiction_centrale)} % si un résultat ou une valeur centrale est contredit, ou si le contenu est autant contredit que confirmé) ; sans affirmation scientifique confirmée par une source, avec une affirmation centrale non vérifiée, ou quand l’analyse est dégradée (mode de secours, service injoignable), il reste à {pct(methode.verification.plafond_non_verifie)} % au plus. L’absence d’un défaut n’est pas une preuve : un texte sans mot sensationnaliste ne gagne aucun point pour autant. Aucun minimum n’est garanti, et la catégorie se lit sur le pourcentage affiché.
           </li>
           {inc && (
             <li>
@@ -143,10 +186,86 @@ export default function FiabiliteTexte({ fiabilite: f }: { fiabilite: Fiabilite 
   );
 }
 
+/** Ce que la vérification a réellement établi, séparé par nature, et les conditions de « Bien documenté ». */
+function BilanVerification({ d }: { d: Decomposition }) {
+  const appuis = d.scientifiques_confirmees + d.scientifiques_partielles;
+  const conditions = [
+    { ok: appuis > 0, texte: "Au moins une affirmation scientifique confirmée par le texte d’une source" },
+    { ok: d.centrales_non_verifiees === 0, texte: "Aucun résultat ni aucune valeur chiffrée laissés sans vérification" },
+    { ok: d.couverture == null || d.couverture >= methode.verification.couverture_min, texte: `Au moins ${pct(methode.verification.couverture_min)} % des affirmations scientifiques confrontées` },
+    { ok: d.references_contredites + d.scientifiques_contredites === 0, texte: "Aucune contradiction avec les sources" },
+  ];
+  const pl = d.plancher;
+  return (
+    <div className="mt-10">
+      <h3 className="font-mono text-micro tracking-catalogue text-os-3 uppercase">Ce que la vérification a établi</h3>
+      <div className="mt-3 grid gap-px border border-trait bg-trait md:grid-cols-3">
+        <div className="bg-onyx p-5">
+          <p className="font-mono text-[0.65rem] tracking-catalogue text-laiton-clair uppercase">Référence · notice Crossref</p>
+          <p className="mt-2 font-serif text-3xl text-os tabular-nums">
+            {d.references_confirmees}
+            <span className="ml-2 text-base text-os-3">conforme{d.references_confirmees > 1 ? "s" : ""}</span>
+          </p>
+          <p className="mt-1 text-[0.88rem] text-os-2">
+            <span className={d.references_contredites ? "text-vermillon" : ""}>{d.references_contredites} erroné{d.references_contredites > 1 ? "s" : ""}</span>
+            {" · "}{d.references_non_verifiees} non vérifié{d.references_non_verifiees > 1 ? "s" : ""}
+          </p>
+          <p className="mt-3 text-[0.8rem] text-os-3">Identifie la publication ; ne confirme aucun résultat.</p>
+        </div>
+        <div className="bg-onyx p-5">
+          <p className="font-mono text-[0.65rem] tracking-catalogue text-cyan-pale uppercase">Contenu scientifique · texte de l’article</p>
+          <p className="mt-2 font-serif text-3xl text-os tabular-nums">
+            {appuis}<span className="text-os-3">/{d.scientifiques}</span>
+            <span className="ml-2 text-base text-os-3">confirmée{appuis > 1 ? "s" : ""}</span>
+          </p>
+          <p className="mt-1 text-[0.88rem] text-os-2">
+            {d.scientifiques_partielles ? `dont ${d.scientifiques_partielles} partiellement · ` : ""}
+            <span className={d.scientifiques_contredites ? "text-vermillon" : ""}>{d.scientifiques_contredites} contredite{d.scientifiques_contredites > 1 ? "s" : ""}</span>
+            {" · "}{d.scientifiques_non_verifiees} non vérifiable{d.scientifiques_non_verifiees > 1 ? "s" : ""}
+          </p>
+          {d.couverture != null && (
+            <p className="mt-3 text-[0.8rem] text-os-3">Couverture par des preuves : {pct(d.couverture)} %</p>
+          )}
+        </div>
+        <div className="bg-onyx p-5">
+          <p className="font-mono text-[0.65rem] tracking-catalogue text-os-3 uppercase">Conditions de « Bien documenté »</p>
+          <ul className="mt-3 grid gap-2 text-[0.86rem]/snug">
+            {conditions.map((c) => (
+              <li key={c.texte} className={`flex gap-2 ${c.ok ? "text-os-2" : "text-os"}`}>
+                {c.ok ? (
+                  <Check size={15} className="mt-0.5 shrink-0 text-laiton-clair" aria-label="remplie" />
+                ) : (
+                  <X size={15} className="mt-0.5 shrink-0 text-vermillon" aria-label="non remplie" />
+                )}
+                {c.texte}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {pl && (
+        <p className={`mt-3 flex gap-2 border p-4 text-[0.9rem] ${pl.remplie ? "border-laiton/50 text-os" : "border-dashed border-os-3/60 text-os-2"}`}>
+          {pl.remplie ? (
+            <Check size={15} className="mt-0.5 shrink-0 text-laiton-clair" aria-label="condition remplie" />
+          ) : (
+            <X size={15} className="mt-0.5 shrink-0 text-vermillon" aria-label="condition non remplie" />
+          )}
+          <span>
+            <strong className="font-semibold">Méthode antérieure (moteur 3.1) · minimum de {pct(pl.valeur)} %</strong>
+            {pl.remplie ? (pl.applique ? " appliqué : " : " acquis (le score le dépasse déjà) : ") : " non accordé : "}
+            {pl.motif}.
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Un critère : sa valeur, ses indices pour et contre, et les passages du texte qui les justifient. */
 function CritereFiabilite({ axe: a }: { axe: Axe }) {
-  const pour = a.observations.filter((o) => o.sens === "pour").length;
-  const contre = a.observations.length - pour;
+  // Somme des poids : une confirmation partielle compte ½, une valeur contredite compte 2.
+  const pour = a.observations.filter((o) => o.sens === "pour").reduce((n, o) => n + (o.poids ?? 1), 0);
+  const contre = a.observations.filter((o) => o.sens === "contre").reduce((n, o) => n + (o.poids ?? 1), 0);
   const valeur = pct(a.moyenne);
   return (
     <li className="border-b border-trait">
@@ -171,6 +290,7 @@ function CritereFiabilite({ axe: a }: { axe: Axe }) {
               <li key={i} className="grid grid-cols-[4.5rem_1fr] gap-3">
                 <span className={`font-mono text-xs uppercase ${o.sens === "pour" ? "text-laiton-clair" : "text-vermillon"}`}>
                   {o.sens === "pour" ? "+ pour" : "− contre"}
+                  {o.poids != null && o.poids !== 1 && <span className="block normal-case">{o.poids === 0.5 ? "×½" : `×${o.poids}`}</span>}
                 </span>
                 <span>
                   {o.passage && <q className="text-os">{o.passage.texte}</q>} {o.explication}{" "}

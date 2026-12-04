@@ -100,7 +100,7 @@ const estListe = (x: unknown) => Array.isArray(x);
 
 /** Fiabilité complète : six axes chiffrés et un pourcentage entre 0 et 100. */
 export function estFiabilite(x: unknown): x is Fiabilite {
-  if (!estObjet(x) || !estListe(x.axes) || (x.axes as unknown[]).length !== 6) return false;
+  if (!estObjet(x) || !estListe(x.axes) || ![6, 7, 8].includes((x.axes as unknown[]).length)) return false; // 7-8 : axes de vérification (référence, contenu)
   const p = x.pourcentage;
   return (
     typeof x.score === "number" && typeof p === "number" && p >= 0 && p <= 100 &&

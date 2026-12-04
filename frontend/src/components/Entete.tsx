@@ -13,7 +13,7 @@ function heureDuCoffre() {
 
 const LIENS = [
   { vers: "/musee", nom: NOMS.musee, sous: "La galerie des pièces" },
-  { vers: "/archives", nom: NOMS.archives, sous: NOMS.carte },
+  { vers: "/archives", nom: NOMS.archives, sous: "Les enquêtes sauvegardées" },
   { vers: "/scanner", nom: NOMS.analyseur, sous: "Le laboratoire" },
   { vers: "/defi", nom: NOMS.defi, sous: "L’épreuve des preuves" },
 ];

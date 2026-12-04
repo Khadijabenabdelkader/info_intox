@@ -32,7 +32,7 @@ export function evaluer(aff: AnalyseBrute["affirmations"][number], passageAff: P
   const criteres: Critere[] = [];
   for (const d of methode.criteres) {
     const ind = aff[d.cle as "source" | "methode" | "portee"] as IndiceBrut;
-    const base = { cle: d.cle as Critere["cle"], libelle: d.libelle, question: d.question };
+    const base = { cle: d.cle as Critere["cle"], libelle: d.libelle, question: d.question, neutre: false };
 
     if (!(ind.present && ind.extrait)) {
       let explication = d.si_absent;

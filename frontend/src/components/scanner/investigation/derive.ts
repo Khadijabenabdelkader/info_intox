@@ -241,8 +241,11 @@ export function verdictDe(r: AnalyzeResponse): Verdict {
   const pluriel = n > 1;
 
   const affirmer: string[] = [];
+  const consultees = r.verification?.sources_consultees ?? [];
   const nePasAffirmer: string[] = [
-    "Que ces affirmations sont vraies ou fausses : le laboratoire mesure la documentation présente dans le texte, pas la vérité.",
+    consultees.length
+      ? "Que les affirmations non vérifiées sont fausses : l’absence d’une information dans les sources consultées n’est pas une preuve de fausseté."
+      : "Que ces affirmations sont vraies ou fausses : le laboratoire mesure la documentation présente dans le texte, pas la vérité.",
   ];
 
   if (n === 0) {
@@ -254,6 +257,11 @@ export function verdictDe(r: AnalyzeResponse): Verdict {
     affirmer.push(
       `L’affirmation ${numeroAff(a)} — « ${a.enonce} » — ${phraseCriteres(a)} (${a.evaluation.libelle}).`,
     );
+  }
+  for (const a of r.affirmations) {
+    const v = a.verification;
+    if (!v || v.statut === "non_verifiable") continue;
+    affirmer.push(`Confrontée aux sources consultées, l’affirmation ${numeroAff(a)} est « ${v.statut_libelle} » : ${v.justification}`);
   }
   for (const p of r.preuves ?? []) {
     const a = r.affirmations.find((x) => x.id === p.affirmation_id);
@@ -291,8 +299,11 @@ export function verdictDe(r: AnalyzeResponse): Verdict {
       }, faute d’être retrouvé${r.controle.extraits_rejetes > 1 ? "s" : ""} dans le texte.`,
     );
 
-  if (r.affirmations.some((a) => a.evaluation.criteres.some((c) => c.cle === "source" && c.documente)))
-    nePasAffirmer.push("Que la source citée existe et dit bien cela : elle est nommée dans le texte, mais n’a pas été consultée.");
+  const referenceConsultee = (r.references ?? []).some((x) => x.statut === "resolue");
+  if (referenceConsultee)
+    nePasAffirmer.push("Que tout le texte est exact : seuls les éléments listés ont été confrontés aux sources, un par un, et une source peut elle-même se tromper.");
+  else if (r.affirmations.some((a) => a.evaluation.criteres.some((c) => c.cle === "source" && c.documente)))
+    nePasAffirmer.push("Que la source citée existe et dit bien cela : elle est nommée dans le texte, mais n’a pas pu être consultée.");
   if (r.a_verifier.length > 0)
     nePasAffirmer.push(
       `Ce que diraient des sources extérieures : ${r.a_verifier.length} point${r.a_verifier.length > 1 ? "s" : ""} reste${

@@ -6,6 +6,7 @@ const VISITER = [
   { vers: "/scanner", nom: "Analyser un texte" },
   { vers: "/defi", nom: "Relever le défi" },
   { vers: "/archives", nom: "Les archives" },
+  { vers: "/preuves", nom: "La carte des preuves" },
 ];
 
 /** Pied de page : comme le dos d'un billet de musée. */

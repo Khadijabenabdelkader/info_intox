@@ -12,8 +12,13 @@ import { evaluerFiabilite } from "../moteur/fiabilite.ts";
 import type { AnalyzeRequest, AnalyzeResponse } from "../types";
 import { analyserTexte, ErreurAnalyse } from "./analysisApi";
 
-/** Groq peut prendre ~30 s (et une seconde tentative) : au-delà, on passe en local. */
-export const DELAI_SERVEUR_MS = 45_000;
+/**
+ * Groq peut prendre ~30 s (et une seconde tentative), puis la vérification lit les sources citées
+ * (Crossref, page de l'éditeur, Europe PMC : jusqu'à 40 s chacune, avec de nouvelles tentatives
+ * limitées) : au-delà de 2 minutes, on passe en local. Couper plus tôt remplacerait une analyse
+ * complète en cours par un simple aperçu.
+ */
+export const DELAI_SERVEUR_MS = 120_000;
 
 function completer(r: AnalyzeResponse): AnalyzeResponse {
   const mode = r.mode ?? "ia";

@@ -10,10 +10,11 @@ async function demander<T>(chemin: string, init?: RequestInit): Promise<T> {
 
 /** Archives des enquêtes : analyses conservées par le backend (MongoDB). */
 export const archivesApi = {
-  liste: (limite = 100) => demander<ListeAnalyses>(`/api/analyses?limite=${limite}`),
+  /** Enquêtes archivées dans MongoDB, les plus récentes d'abord (pagination : limite, saut). */
+  liste: (limite = 20, saut = 0) => demander<ListeAnalyses>(`/api/analyses?limite=${limite}&saut=${saut}`, { cache: "no-store" }),
   /** Une enquête archivée dont le rapport est mal formé n'est pas affichée (erreur 500 côté client). */
   lire: async (id: string) => {
-    const a = await demander<AnalyseArchivee>(`/api/analyses/${encodeURIComponent(id)}`);
+    const a = await demander<AnalyseArchivee>(`/api/analyses/${encodeURIComponent(id)}`, { cache: "no-store" });
     if (!estRapport(a?.rapport)) throw new ErreurApi(500);
     return a;
   },

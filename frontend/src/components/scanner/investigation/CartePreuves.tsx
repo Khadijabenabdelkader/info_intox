@@ -2,6 +2,7 @@ import { concerneLaFacade, PieceFictive } from "./DecisionPublication";
 import { useState } from "react";
 import type { Affirmation, AnalyzeResponse } from "../../../types";
 import Chapitre, { SelecteurPieces } from "./Chapitre";
+import ConfrontationSources from "./ConfrontationSources";
 import DossierMusee from "./DossierMusee";
 import { incoherencesDuTexte, indicesDe, numeroAff, RELATIONS, type Indice, type Relation } from "./derive";
 
@@ -78,6 +79,7 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
   const actif = indices.find((i) => i.id === (survol ?? choix)) ?? indices.find((i) => i.relation === "soutien") ?? indices[0];
   const noeuds = placer(indices);
   const duTexte = incoherencesDuTexte(r);
+  const consultees = r.verification?.sources_consultees ?? [];
 
   return (
     <Chapitre
@@ -90,7 +92,11 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
           Les preuves <em className="text-laiton-clair">du texte</em>
         </>
       }
-      chapo="Tout ce que le texte apporte — ou refuse — à l’affirmation, classé par relation. Les preuves proviennent uniquement du texte soumis : aucune source extérieure n’a été consultée."
+      chapo={
+        consultees.length
+          ? `Tout ce que le texte apporte — ou refuse — à l’affirmation, puis sa confrontation aux sources réellement consultées (${consultees.length} source${consultees.length > 1 ? "s" : ""} : registre des publications, dossiers du musée).`
+          : "Tout ce que le texte apporte — ou refuse — à l’affirmation, classé par relation. Le texte ne cite aucune référence consultable : aucune source extérieure n’a pu être consultée."
+      }
     >
       {!a ? (
         <p className="font-serif text-avis text-os-2">Sans affirmation isolée, il n’y a pas de preuve à cartographier.</p>
@@ -214,6 +220,8 @@ export default function CartePreuves({ r, a, onChoisir }: Props) {
               <Fiche ind={actif} />
             </aside>
           </div>
+
+          <ConfrontationSources r={r} a={a} />
 
           <DossierMusee lien={r.preuves?.find((p) => p.affirmation_id === a.id)} />
           {concerneLaFacade(r) && r.preuves?.some((p) => p.affirmation_id === a.id && p.affirmation_reference_id === "facade-respirante-8c") && <PieceFictive />}

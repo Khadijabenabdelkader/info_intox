@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useSearchParams } from "react-router-dom";
 import Protocole from "../components/scanner/Protocole";
 import Investigation from "../components/scanner/investigation/Investigation";
-import BandeauMode from "../components/BandeauMode";
 import { exemplesScanner } from "../data/exemplesScanner";
 import { lireAnalyses } from "../services/analysesSauvegardees";
 import { analyser } from "../services/analyse";
@@ -207,7 +206,7 @@ export default function Scanner() {
                     </button>
                     {"source" in exemple && (
                       <a href={exemple.source} target="_blank" rel="noreferrer" className="mx-3 mb-3 self-start text-sm text-os-2 underline underline-offset-4">
-                        Lire l’étude
+                        {exemple.source.includes("doi.org/") ? "Lire l’étude" : "Lire la source"}
                       </a>
                     )}
                   </li>
@@ -362,9 +361,7 @@ export default function Scanner() {
       {enCours && <EnqueteEnCours ecoule={ecoule} longueur={texte.trim().length} />}
       {etat.t === "ok" && (
         <>
-          <div className="mt-16">
-            <BandeauMode rapport={etat.rapport} />
-          </div>
+          <div className="mt-16" />
           <Investigation key={etat.archiveId ?? etat.rapport.duree_ms + etat.rapport.texte} rapport={etat.rapport} archiveId={etat.archiveId} affirmationInitiale={affirmationSauvegardee} onNouvelle={nouvelle} />
         </>
       )}

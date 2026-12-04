@@ -1,7 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import CeQuiResteIncertain from "./CeQuiResteIncertain";
+import EtatAnalyse from "./EtatAnalyse";
 import FiabiliteTexte from "./FiabiliteTexte";
+import SourcesIdentifiees from "./SourcesIdentifiees";
 import ResumeEnquete from "./ResumeEnquete";
 import type { AnalyzeResponse } from "../../../types";
 import CartePreuves from "./CartePreuves";
@@ -125,7 +128,10 @@ export default function Investigation({
       </nav>
 
       <div className="min-w-0">
+        <EtatAnalyse r={r} />
         {r.fiabilite && <FiabiliteTexte fiabilite={r.fiabilite} />}
+        <CeQuiResteIncertain r={r} onChoisir={setChoisie} />
+        <SourcesIdentifiees r={r} onChoisir={setChoisie} />
         <ResumeEnquete affirmation={a} />
         <Ouverture r={r} choisie={choisie} onChoisir={setChoisie} />
         <Dissection r={r} a={a} onChoisir={setChoisie} />

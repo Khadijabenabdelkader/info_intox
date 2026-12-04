@@ -24,8 +24,15 @@ type Status =
   | { kind: "success"; rapport: Rapport }
   | { kind: "error"; message: string };
 
-/** Ce qui reste incertain, d'après le rapport réel (en attendant la fourchette chiffrée). */
+/** Ce qui reste incertain, d'après les résultats réels de ce texte (moteur 4) ; pour une analyse plus
+ * ancienne, d'après les indices de son rapport. */
 function incertitudes(r: Rapport): string[] {
+  if (r.incertitudes?.length)
+    return r.incertitudes.map(
+      (p) =>
+        (p.affirmation ? `« ${p.affirmation} » — ` : p.service ? `${p.service} — ` : "") +
+        `${p.statut} : ${p.raison.replace(/\s*\.?$/, ".")} Pour trancher : ${p.pour_verifier}`,
+    );
   const liste = [r.fiabilite.avertissement];
   for (const a of r.fiabilite.axes) {
     if (a.note) liste.push(`${a.libelle} : ${a.note}`);

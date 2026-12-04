@@ -61,17 +61,7 @@ export default function Home() {
             ))}
           </ul>
         </nav>
-        <section aria-label="Enquête à la une" className="relative px-marge pt-8">
-          <Link to="/salle/facade-respirante" viewTransition
-            className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-laiton/45 border-l-2 border-l-laiton bg-onyx-2/90 px-4 py-3 transition-colors hover:border-laiton hover:bg-onyx-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-laiton sm:px-5">
-            <span className="min-w-0">
-              <span className="block font-mono text-micro tracking-catalogue text-laiton-clair uppercase">Enquête à la une</span>
-              <span className="mt-1 block font-serif text-2xl leading-none text-os">La façade qui respire</span>
-              <span className="mt-2 block text-sm text-os-2">Une baisse de 8 °C dans toutes les classes ?</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="text-laiton transition-transform motion-safe:group-hover:translate-x-1" />
-          </Link>
-        </section>
+        
         <Collections />
         <Manifeste />
         <Laboratoire />
@@ -156,11 +146,11 @@ function Coeur({
         </m.p>
         <m.div {...apparition(4)} className="pointer-events-auto mt-7 flex flex-wrap gap-3">
           <Link
-            to="/musee"
+            to="/musee/visite"
             viewTransition
             className="group inline-flex items-center gap-3 bg-[linear-gradient(100deg,#f8e2ad,#d6ad5f)] px-6 py-4 font-serif text-xl font-semibold leading-tight text-onyx normal-case shadow-[0_0_40px_rgb(214_173_95/0.3)] transition-[box-shadow,translate] duration-500 ease-doux hover:-translate-y-0.5 hover:shadow-[0_0_60px_rgb(214_173_95/0.5)]"
           >
-            {ACTIONS.explorer}
+            Commencer la visite
             <ArrowRight size={15} className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           <Link
