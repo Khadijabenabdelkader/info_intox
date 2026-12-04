@@ -1,4 +1,4 @@
-# VériFutur 2046 — Le musée des réussites de l'Humanité
+# VériFutur 2046: Le musée des réussites de l'Humanité
  
 > Projet réalisé par l'équipe **X_men** pendant la **Nuit de l'Info 2026**.
 > Sujet national : le musée des réussites de l'Humanité (2006–2046).
