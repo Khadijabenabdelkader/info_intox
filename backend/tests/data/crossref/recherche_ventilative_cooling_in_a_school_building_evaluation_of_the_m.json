@@ -1,0 +1,304 @@
+{
+ "requete": "Ventilative Cooling in a School Building: Evaluation of the Measured Performances",
+ "url": "https://api.crossref.org/works?query.bibliographic=Ventilative+Cooling+in+a+School+Building%3A+Evaluation+of+the+Measured+Performances&rows=5&select=DOI%2Ctitle%2Ccontainer-title%2Cauthor%2Cissued%2Cpublished-online%2Cpublished-print%2Cscore",
+ "reponse": {
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+   "facets": {},
+   "total-results": 4028190,
+   "items": [
+    {
+     "DOI": "10.3390/fluids3040068",
+     "title": [
+      "Ventilative Cooling in a School Building: Evaluation of the Measured Performances"
+     ],
+     "container-title": [
+      "Fluids"
+     ],
+     "author": [
+      {
+       "ORCID": "https://orcid.org/0000-0001-7088-7231",
+       "authenticated-orcid": false,
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "first",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "additional",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Alexis",
+       "family": "Versele",
+       "sequence": "additional",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2018,
+        9,
+        23
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2018,
+        9,
+        23
+       ]
+      ]
+     },
+     "score": 57.81469
+    },
+    {
+     "DOI": "10.1007/978-3-030-72385-9_12",
+     "title": [
+      "Ventilative Cooling in Tertiary Buildings: A School Demo-Case and Parametric Analyses Under Swiss Climate Conditions (Central Europe)"
+     ],
+     "container-title": [
+      "PoliTO Springer Series",
+      "Innovations in Ventilative Cooling"
+     ],
+     "author": [
+      {
+       "given": "Flourentzos",
+       "family": "Flourentzou",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2021,
+        6,
+        9
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "score": 32.553505
+    },
+    {
+     "DOI": "10.1016/j.jobe.2022.105627",
+     "title": [
+      "Performance evaluation of ventilative cooling systems for buildings under different control parameters and strategies"
+     ],
+     "container-title": [
+      "Journal of Building Engineering"
+     ],
+     "author": [
+      {
+       "given": "Yan",
+       "family": "Hu",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Zhengxuan",
+       "family": "Liu",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "ORCID": "https://orcid.org/0000-0003-2635-2170",
+       "authenticated-orcid": false,
+       "given": "Zhengtao",
+       "family": "Ai",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Guoqiang",
+       "family": "Zhang",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2023,
+        4
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2023,
+        4
+       ]
+      ]
+     },
+     "score": 32.239586
+    },
+    {
+     "DOI": "10.1007/978-3-030-72385-9_8",
+     "title": [
+      "Ventilative Cooling in Combination with Other Natural Cooling Solutions: Direct Evaporative Cooling—DEC"
+     ],
+     "container-title": [
+      "PoliTO Springer Series",
+      "Innovations in Ventilative Cooling"
+     ],
+     "author": [
+      {
+       "ORCID": "https://orcid.org/0000-0003-3783-5143",
+       "authenticated-orcid": false,
+       "given": "Giacomo",
+       "family": "Chiesa",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "ORCID": "https://orcid.org/0000-0002-0775-6770",
+       "authenticated-orcid": false,
+       "given": "David",
+       "family": "Pearlmutter",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2021,
+        6,
+        9
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "score": 31.63099
+    },
+    {
+     "DOI": "10.3403/30499348u",
+     "title": [
+      "Ventilation for buildings. Ventilative cooling systems. Design"
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        null
+       ]
+      ]
+     },
+     "score": 31.489218
+    }
+   ],
+   "items-per-page": 5,
+   "query": {
+    "start-index": 0,
+    "search-terms": null
+   }
+  }
+ }
+}

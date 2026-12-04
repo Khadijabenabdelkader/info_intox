@@ -28,6 +28,17 @@ class Settings:
     groq_api_key: str | None = field(default_factory=lambda: os.getenv("GROQ_API_KEY") or None)
     groq_model: str = field(default_factory=lambda: os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"))
     groq_timeout: float = field(default_factory=lambda: float(os.getenv("GROQ_TIMEOUT", "30")))
+    # Stabilité de l'extraction (moteur 4). Température 0 : le choix le plus probable à chaque mot.
+    # Graine : Groq accepte le paramètre « seed » (échantillonnage reproductible « au mieux », sans
+    # garantie) ; GROQ_SEED vide le retire. Ni l'un ni l'autre ne rend la génération strictement
+    # déterministe : la stabilité réelle vient du cache des extractions validées ci-dessous.
+    groq_temperature: float = field(default_factory=lambda: float(os.getenv("GROQ_TEMPERATURE", "0")))
+    groq_seed: int | None = field(default_factory=lambda: int(os.getenv("GROQ_SEED", "2046")) if os.getenv("GROQ_SEED", "2046").strip() else None)
+    # Cache des extractions validées (et des jugements du vérificateur), sur disque : même texte, même
+    # titre, même modèle, mêmes consignes, même version du moteur → même extraction, même après un
+    # redémarrage. EXTRACTIONS_CACHE=0 le désactive.
+    extractions_cache: bool = field(default_factory=lambda: os.getenv("EXTRACTIONS_CACHE", "1") != "0")
+    extractions_dir: Path = field(default_factory=lambda: Path(os.getenv("EXTRACTIONS_DIR") or BACKEND_DIR / "data" / "extractions"))
     # Générateur de variantes de L'Architecte de la vérité : modèle léger, délai court.
     groq_model_defis: str = field(default_factory=lambda: os.getenv("GROQ_MODEL_DEFIS", "openai/gpt-oss-20b"))
     groq_timeout_defis: float = field(default_factory=lambda: float(os.getenv("GROQ_TIMEOUT_DEFIS", "25")))
@@ -46,6 +57,23 @@ class Settings:
     repli_regles: bool = field(default_factory=lambda: os.getenv("REPLI_REGLES", "1") != "0")
     # Coupe volontairement l'IA (démonstration du mode règles sans toucher à la clé).
     ia_desactivee: bool = field(default_factory=lambda: os.getenv("IA_DESACTIVEE", "0") == "1")
+    # Confrontation aux sources : les DOI cités sont résolus auprès du registre Crossref
+    # (requête publique, seul le DOI est transmis). VERIFICATION_DOI=0 coupe ces requêtes :
+    # les références deviennent alors « non vérifiables », jamais fausses.
+    verification_doi: bool = field(default_factory=lambda: os.getenv("VERIFICATION_DOI", "1") != "0")
+    doi_timeout: float = field(default_factory=lambda: float(os.getenv("DOI_TIMEOUT", "8")))
+    # Nouvelles tentatives par requête réseau (Crossref, doi.org, Europe PMC, éditeurs) en cas
+    # d'erreur de connexion, de 429 ou de 5xx : nombre limité, attente courte et croissante.
+    reseau_reessais: int = field(default_factory=lambda: int(os.getenv("RESEAU_REESSAIS", "2")))
+    # Adresse de contact facultative transmise à Crossref (« polite pool ») : vide par défaut,
+    # aucune donnée personnelle n'est envoyée si elle n'est pas configurée.
+    crossref_mailto: str | None = field(default_factory=lambda: os.getenv("CROSSREF_MAILTO") or None)
+    # Contenu des articles : résumé et texte intégral en accès libre (page de l'éditeur si elle
+    # l'autorise, Europe PMC). VERIFICATION_CONTENU=0 se limite aux métadonnées Crossref.
+    verification_contenu: bool = field(default_factory=lambda: os.getenv("VERIFICATION_CONTENU", "1") != "0")
+    contenu_timeout: float = field(default_factory=lambda: float(os.getenv("CONTENU_TIMEOUT", "40")))
+    # Durée de conservation en mémoire des notices et contenus consultés (secondes).
+    cache_references_ttl: float = field(default_factory=lambda: float(os.getenv("CACHE_REFERENCES_TTL", "86400")))
     # MongoDB Atlas : source persistante du catalogue, des analyses et des parties.
     mongodb_uri: str | None = field(default_factory=lambda: os.getenv("MONGODB_URI") or None)
     mongodb_database: str = field(default_factory=lambda: os.getenv("MONGODB_DATABASE", "VeriFutur"))

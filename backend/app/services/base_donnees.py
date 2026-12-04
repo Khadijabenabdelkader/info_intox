@@ -66,6 +66,9 @@ def preparer_index(db: Database | None = None) -> None:
     db[FICHES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
     db[ANALYSES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
     db[ANALYSES].create_index([("cree_le", DESCENDING)], name="par_date")
+    # Une seule analyse par combinaison exacte (titre, texte). « sparse » : les analyses
+    # archivées avant l'empreinte (sans content_hash) ne sont ni modifiées ni concernées.
+    db[ANALYSES].create_index([("content_hash", ASCENDING)], unique=True, sparse=True, name="empreinte_unique")
     db[PARTIES].create_index([("id", ASCENDING)], unique=True, name="id_unique")
     db[PARTIES].create_index([("cree_le", DESCENDING)], name="par_date")
     # Domaines et musées : un domaine contient plusieurs musées ; une archive peut servir à

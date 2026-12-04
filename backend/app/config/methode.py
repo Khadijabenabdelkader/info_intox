@@ -1,8 +1,9 @@
 """Chargement de la configuration unique du moteur (methode.json).
 
-Critères, axes, poids, seuils et listes de règles : une seule source, lue par le serveur.
-Le navigateur n'a pas de copie du moteur : chaque analyse passe par le serveur, qui
-l'archive dans MongoDB (collection « analyses »).
+Critères, axes, poids, seuils et listes de règles : une seule source. Le serveur fait foi :
+chaque analyse passe par lui et est archivée dans MongoDB (collection « analyses »).
+frontend/src/moteur/methode.json en est une copie identique (vérifiée par tests/test_parite.py),
+utilisée seulement pour l'aperçu local quand le serveur ne répond pas.
 """
 
 import json

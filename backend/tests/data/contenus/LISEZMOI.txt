@@ -1,0 +1,8 @@
+Réponses réelles enregistrées le 2026-12-04 (aucune donnée fabriquée) :
+- europepmc_<doi>.json : https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:"<doi>"&resultType=core&format=json
+- europepmc_PMC7745181.xml : https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7745181/fullTextXML (accès libre)
+- pages_editeurs.json : statut HTTP, type et début du corps des pages officielles (MDPI et NEJM refusent l'accès automatisé : 403)
+- pages_editeurs.json contient aussi la page PLOS Medicine (CC-BY, accès autorisé), enregistrée le 2026-12-04.
+- europepmc_id_MED_33301246.json : https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33301246 AND SRC:MED&resultType=lite&format=json (PMID → DOI)
+- europepmc_id_PMCID_PMC7745181.json : même service, query=PMCID:PMC7745181 (PMCID → DOI)
+- ../crossref/recherche_*.json : https://api.crossref.org/works?query.bibliographic=<requete>&rows=5&select=… (requête et adresse exactes dans chaque fichier), enregistrées le 2026-12-04.

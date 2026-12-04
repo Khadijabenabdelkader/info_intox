@@ -1,0 +1,197 @@
+{
+ "requete": "Polack The New England Journal of Medicine 2020",
+ "url": "https://api.crossref.org/works?query.bibliographic=Polack+The+New+England+Journal+of+Medicine+2020&rows=5&select=DOI%2Ctitle%2Ccontainer-title%2Cauthor%2Cissued%2Cpublished-online%2Cpublished-print%2Cscore",
+ "reponse": {
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+   "facets": {},
+   "total-results": 16526721,
+   "items": [
+    {
+     "DOI": "10.1162/tneq_e_00841",
+     "title": [
+      "New England out of New England: Introduction"
+     ],
+     "container-title": [
+      "The New England Quarterly"
+     ],
+     "author": [
+      {
+       "given": "Betsy",
+       "family": "Klimasmith",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2020,
+        8
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2020,
+        8
+       ]
+      ]
+     },
+     "score": 21.529766
+    },
+    {
+     "DOI": "10.1056/nejmc1916446",
+     "title": [
+      "Medicine and the Mind"
+     ],
+     "container-title": [
+      "New England Journal of Medicine"
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2020,
+        2,
+        27
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2020,
+        2,
+        27
+       ]
+      ]
+     },
+     "score": 21.494675
+    },
+    {
+     "DOI": "10.1056/nejmc2009528",
+     "title": [
+      "Bridging Polarization in Medicine"
+     ],
+     "container-title": [
+      "New England Journal of Medicine"
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2020,
+        7,
+        16
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2020,
+        7,
+        16
+       ]
+      ]
+     },
+     "score": 21.466818
+    },
+    {
+     "DOI": "10.1056/nejmp2016142",
+     "title": [
+      "New Order, New Hope"
+     ],
+     "container-title": [
+      "New England Journal of Medicine"
+     ],
+     "author": [
+      {
+       "given": "Andrew L.",
+       "family": "Tambyraja",
+       "sequence": "first",
+       "affiliation": [
+        {
+         "name": "From the Edinburgh Vascular Service, Royal Infirmary of Edinburgh, Edinburgh."
+        }
+       ],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2020,
+        12,
+        24
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2020,
+        12,
+        24
+       ]
+      ]
+     },
+     "score": 21.359787
+    },
+    {
+     "DOI": "10.3917/eres.polac.2020.01",
+     "title": [
+      "Politique(s) de l'inconscient"
+     ],
+     "author": [
+      {
+       "given": "Jean-Claude",
+       "family": "Polack",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2020
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2020
+       ]
+      ]
+     },
+     "score": 21.227135
+    }
+   ],
+   "items-per-page": 5,
+   "query": {
+    "start-index": 0,
+    "search-terms": null
+   }
+  }
+ }
+}

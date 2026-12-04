@@ -1,0 +1,401 @@
+{
+ "requete": "Breesch Merema Versele Fluids 2018",
+ "url": "https://api.crossref.org/works?query.bibliographic=Breesch+Merema+Versele+Fluids+2018&rows=5&select=DOI%2Ctitle%2Ccontainer-title%2Cauthor%2Cissued%2Cpublished-online%2Cpublished-print%2Cscore",
+ "reponse": {
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+   "facets": {},
+   "total-results": 6778623,
+   "items": [
+    {
+     "DOI": "10.3390/fluids3040068",
+     "title": [
+      "Ventilative Cooling in a School Building: Evaluation of the Measured Performances"
+     ],
+     "container-title": [
+      "Fluids"
+     ],
+     "author": [
+      {
+       "ORCID": "https://orcid.org/0000-0001-7088-7231",
+       "authenticated-orcid": false,
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "first",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "additional",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Alexis",
+       "family": "Versele",
+       "sequence": "additional",
+       "affiliation": [
+        {
+         "name": "Department of Civil Engineering, Katholieke Universiteit Leuven, Construction Technology Cluster, Sustainable Building, Technology Campus Ghent, 9000 Ghent, Belgium"
+        }
+       ],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2018,
+        9,
+        23
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2018,
+        9,
+        23
+       ]
+      ]
+     },
+     "score": 59.58608
+    },
+    {
+     "DOI": "10.1016/j.enbuild.2018.06.015",
+     "title": [
+      "Impact of demand controlled ventilation on system performance and energy use"
+     ],
+     "container-title": [
+      "Energy and Buildings"
+     ],
+     "author": [
+      {
+       "ORCID": "https://orcid.org/0000-0002-4136-9117",
+       "authenticated-orcid": false,
+       "given": "Muhannad",
+       "family": "Delwati",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "ORCID": "https://orcid.org/0000-0002-0071-5087",
+       "authenticated-orcid": false,
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Lieve",
+       "family": "Helsen",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Maarten",
+       "family": "Sourbron",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2018,
+        9
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2018,
+        9
+       ]
+      ]
+     },
+     "score": 31.903194
+    },
+    {
+     "DOI": "10.1016/j.enbuild.2018.04.065",
+     "title": [
+      "Demand controlled ventilation (DCV) in school and office buildings: Lessons learnt from case studies"
+     ],
+     "container-title": [
+      "Energy and Buildings"
+     ],
+     "author": [
+      {
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "ORCID": "https://orcid.org/0000-0002-4136-9117",
+       "authenticated-orcid": false,
+       "given": "Muhannad",
+       "family": "Delwati",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Maarten",
+       "family": "Sourbron",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2018,
+        8
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2018,
+        8
+       ]
+      ]
+     },
+     "score": 30.88281
+    },
+    {
+     "DOI": "10.1007/978-3-030-72385-9_6",
+     "title": [
+      "Ventilative Cooling and Control Systems"
+     ],
+     "container-title": [
+      "PoliTO Springer Series",
+      "Innovations in Ventilative Cooling"
+     ],
+     "author": [
+      {
+       "ORCID": "https://orcid.org/0000-0001-7088-7231",
+       "authenticated-orcid": false,
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      },
+      {
+       "ORCID": "https://orcid.org/0000-0002-0071-5087",
+       "authenticated-orcid": false,
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "vocabulary": "crossref",
+         "role": "author"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2021,
+        6,
+        9
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2021
+       ]
+      ]
+     },
+     "score": 29.523857
+    },
+    {
+     "DOI": "10.26868/25222708.2021.30219",
+     "title": [
+      "Co-simulation approach to evaluate MPC strategies for all-air systems: case study"
+     ],
+     "container-title": [
+      "Building Simulation Conference Proceedings",
+      "Proceedings of Building Simulation 2021: 17th Conference of IBPSA"
+     ],
+     "author": [
+      {
+       "given": "Bart",
+       "family": "Merema",
+       "sequence": "first",
+       "affiliation": [],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Dirk",
+       "family": "Saelens",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      },
+      {
+       "given": "Hilde",
+       "family": "Breesch",
+       "sequence": "additional",
+       "affiliation": [],
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ]
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2021,
+        9,
+        1
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2021,
+        9,
+        1
+       ]
+      ]
+     },
+     "score": 28.96964
+    }
+   ],
+   "items-per-page": 5,
+   "query": {
+    "start-index": 0,
+    "search-terms": null
+   }
+  }
+ }
+}

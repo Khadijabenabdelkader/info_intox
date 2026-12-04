@@ -42,6 +42,15 @@ class ResumeAnalyse(BaseModel):
     nb_affirmations: int
     synthese: str
     references: int
+    # Tirés du rapport enregistré (absents des enquêtes archivées avant leur ajout).
+    fiabilite: int | None = None  # score documentaire, en %
+    verdict: str | None = None  # catégorie de fiabilité, en clair
+    mode: str | None = None  # « ia » ou « regles »
+    nb_sources: int = 0  # sources identifiées dans le texte ou rattachées par le musée
+    # Moteur 4 : « complete » ou « degradee » (absent des enquêtes plus anciennes) ; une tentative
+    # dégradée refaite ensuite avec succès garde l'identifiant de l'analyse qui la remplace.
+    etat: str | None = None
+    remplacee_par: str | None = None
 
 
 class AnalyseArchivee(ResumeAnalyse):

@@ -1,9 +1,16 @@
 {
-  "version": "1.0.0",
-  "description": "Configuration unique du moteur de fiabilité documentaire (critères, axes, poids, seuils, règles locales). Calcul fait uniquement par le serveur.",
-  "avertissement": "Ce résultat estime la documentation et la forme du texte, pas la probabilité que ses affirmations soient vraies.",
-  "a_priori": { "alpha": 1, "beta": 1 },
-  "seuils": { "bien_documente": 0.65, "peu_documente": 0.4 },
+  "version": "4.0.0",
+  "description": "Configuration unique du moteur de fiabilité documentaire (critères, axes, poids relatifs, seuils, plafonds, règles locales). Le score officiel est calculé par le serveur ; frontend/src/moteur/methode.json en est une copie identique (vérifiée par backend/tests/test_parite.py), utilisée seulement pour l’analyse de secours du navigateur.",
+  "avertissement": "Ce résultat estime la documentation du texte et sa concordance avec les sources réellement consultées (notice Crossref pour la référence, article lui-même pour les résultats). Il ne prouve pas que ses affirmations sont vraies : une source peut manquer, se tromper, être inaccessible ou ne pas avoir été consultée.",
+  "a_priori": {
+    "alpha": 1,
+    "beta": 1
+  },
+  "seuils": {
+    "bien_documente": 0.65,
+    "peu_documente": 0.4,
+    "explication": "La catégorie se lit sur le pourcentage affiché (arrondi au plus proche) : « Bien documenté » à partir de 65 %, « Peu documenté » jusqu’à 40 %, « À vérifier » entre les deux. Un même pourcentage donne donc toujours la même catégorie."
+  },
   "incertitude": {
     "niveau": 0.9,
     "z": 1.6448536269514722,
@@ -35,29 +42,239 @@
     }
   ],
   "axes": [
-    { "cle": "source", "libelle": "Source identifiable", "poids": 0.25, "question": "Qui l’affirme, et où peut-on le vérifier ?" },
-    { "cle": "methode", "libelle": "Méthode expliquée", "poids": 0.2, "question": "Comment le résultat a-t-il été obtenu ?" },
-    { "cle": "portee", "libelle": "Portée précisée", "poids": 0.2, "question": "Où, quand et sur combien de cas ?" },
-    { "cle": "ton", "libelle": "Ton mesuré", "poids": 0.15, "question": "Le texte informe-t-il, ou cherche-t-il à frapper ?" },
-    { "cle": "pression", "libelle": "Sans pression émotionnelle", "poids": 0.1, "question": "Le texte pousse-t-il à partager ou à réagir vite ?" },
-    { "cle": "coherence", "libelle": "Cohérence interne", "poids": 0.1, "question": "Le texte se contredit-il ?" }
+    {
+      "cle": "source",
+      "libelle": "Source identifiable",
+      "poids": 0.25,
+      "question": "Qui l’affirme, et où peut-on le vérifier ?"
+    },
+    {
+      "cle": "methode",
+      "libelle": "Méthode expliquée",
+      "poids": 0.2,
+      "question": "Comment le résultat a-t-il été obtenu ?"
+    },
+    {
+      "cle": "portee",
+      "libelle": "Portée précisée",
+      "poids": 0.2,
+      "question": "Où, quand et sur combien de cas ?"
+    },
+    {
+      "cle": "ton",
+      "libelle": "Ton mesuré",
+      "poids": 0.15,
+      "question": "Le texte informe-t-il, ou cherche-t-il à frapper ?"
+    },
+    {
+      "cle": "pression",
+      "libelle": "Sans pression émotionnelle",
+      "poids": 0.1,
+      "question": "Le texte pousse-t-il à partager ou à réagir vite ?"
+    },
+    {
+      "cle": "coherence",
+      "libelle": "Cohérence interne",
+      "poids": 0.1,
+      "question": "Le texte se contredit-il ?"
+    }
   ],
+  "verification": {
+    "partielle": 0.5,
+    "contradiction": 1,
+    "contradiction_valeur": 2,
+    "contradiction_reference": 2,
+    "plafond_contradiction": 0.6,
+    "plafond_contradiction_majeure": 0.4,
+    "plafond_non_verifie": 0.64,
+    "couverture_min": 0.5,
+    "axes": {
+      "references": {
+        "libelle": "Référence bibliographique",
+        "question": "La référence citée (DOI, année, revue, auteurs, titre) correspond-elle à la notice officielle Crossref ?",
+        "poids": 0.2,
+        "explication": "Chaque élément bibliographique contrôlé (DOI, année, revue, auteurs, titre…) compte une seule fois, même si plusieurs affirmations citent la même référence. Un élément erroné compte toujours contre (+2). Un élément conforme ne compte pour (+1) que si l’article a réellement établi (confirmé ou contredit) au moins une affirmation du texte : un DOI valide sans rapport avec le texte n’apporte aucun point. Une référence exacte identifie la publication ; elle ne confirme pas les résultats qu’on lui attribue."
+      },
+      "preuves": {
+        "libelle": "Contenu scientifique confronté à l’article",
+        "question": "L’article lui-même (résumé, texte intégral en accès libre) confirme-t-il les résultats et valeurs que le texte lui attribue ?",
+        "poids": 0.6,
+        "explication": "Chaque affirmation scientifique (résultat, valeur, lieu, méthode, période) compte une fois : confirmée par un passage exact de l’article +1 pour, partiellement +½, contredite +1 contre (+2 si une valeur est fausse). Une affirmation non vérifiable ne compte ni pour ni contre, mais des plafonds l’empêchent de passer pour vérifiée : une contradiction limite le score à 60 % ; un résultat principal contredit, ou un contenu davantage contredit que confirmé, à 40 % ; sans affirmation scientifique confirmée, avec une affirmation centrale non vérifiée, moins de la moitié des affirmations confrontées ou une analyse dégradée, le score reste sous 65 % (« Bien documenté » impossible). Aucun minimum n’est garanti."
+      }
+    },
+    "plafond_contradiction_centrale": 0.4,
+    "plafond_degradee": 0.64,
+    "types_sans_methode_portee": [
+      "reference",
+      "identite",
+      "date",
+      "lieu",
+      "methode",
+      "opinion"
+    ],
+    "types_non_factuels": [
+      "opinion"
+    ]
+  },
   "regles": {
-    "absence_max": 2,
     "phrase_mots_min": 4,
     "affirmations_max": 8,
     "extrait_max": 120,
     "majuscules_lettres_min": 8,
     "majuscules_ratio": 0.7,
-    "marqueurs_source": ["selon", "d'après", "rapport", "a déclaré", "a annoncé", "a publié", "publié par", "publiée par", "source :", "http", "www."],
-    "marqueurs_methode": ["mesuré", "mesurée", "mesurés", "mesurées", "mesure", "mesures", "capteur", "capteurs", "protocole", "échantillon", "groupe témoin", "comparé", "comparée", "comparaison", "essai", "expérience", "enquête", "sondage", "questionnaire", "répondants", "interrogés", "relevé", "relevés", "observé", "observée", "observés", "observées", "méta-analyse", "randomisé", "randomisée", "étude menée"],
-    "marqueurs_portee": ["dans une classe", "dans une seule classe", "pendant", "durant", "sur une période", "au cours de"],
+    "marqueurs_source": [
+      "selon",
+      "d'après",
+      "rapport",
+      "a déclaré",
+      "a annoncé",
+      "a publié",
+      "publié par",
+      "publiée par",
+      "source :",
+      "http",
+      "www."
+    ],
+    "marqueurs_methode": [
+      "mesuré",
+      "mesurée",
+      "mesurés",
+      "mesurées",
+      "mesure",
+      "mesures",
+      "capteur",
+      "capteurs",
+      "protocole",
+      "échantillon",
+      "groupe témoin",
+      "comparé",
+      "comparée",
+      "comparaison",
+      "essai",
+      "expérience",
+      "enquête",
+      "sondage",
+      "questionnaire",
+      "répondants",
+      "interrogés",
+      "relevé",
+      "relevés",
+      "observé",
+      "observée",
+      "observés",
+      "observées",
+      "méta-analyse",
+      "randomisé",
+      "randomisée",
+      "étude menée"
+    ],
+    "marqueurs_portee": [
+      "dans une classe",
+      "dans une seule classe",
+      "pendant",
+      "durant",
+      "sur une période",
+      "au cours de"
+    ],
     "universel_chiffre_fenetre": 15,
-    "frequences": ["chaque jour", "chaque semaine", "chaque mois", "chaque année", "chaque an", "chaque matin", "chaque soir", "chaque heure", "tous les jours", "tous les mois", "tous les ans", "toutes les semaines", "toutes les heures", "tous les matins", "tous les soirs"],
-    "mois": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-    "verbes_affirmation": ["rédui", "augment", "diminu", "baiss", "hauss", "provoqu", "guéri", "élimin", "détrui", "doubl", "tripl", "refroidi", "réchauff", "prouv", "démontr", "multipli", "protèg", "protég", "soign", "permet", "garanti", "amélior", "entraîn", "tue", "sauve"],
-    "sensationnel": ["incroyable", "urgent", "choc", "scandale", "scandaleux", "honteux", "miracle", "miraculeux", "révolutionnaire", "stupéfiant", "hallucinant", "jamais vu", "explosif", "terrifiant", "effrayant", "catastrophique", "sidérant", "exclusif"],
-    "pression": ["partagez", "partage vite", "faites tourner", "avant censure", "avant qu'il ne soit trop tard", "ils ne veulent pas que", "on vous cache", "ouvrez les yeux", "réveillez-vous", "les médias ne vous diront pas", "à diffuser", "diffusez"]
+    "frequences": [
+      "chaque jour",
+      "chaque semaine",
+      "chaque mois",
+      "chaque année",
+      "chaque an",
+      "chaque matin",
+      "chaque soir",
+      "chaque heure",
+      "tous les jours",
+      "tous les mois",
+      "tous les ans",
+      "toutes les semaines",
+      "toutes les heures",
+      "tous les matins",
+      "tous les soirs"
+    ],
+    "mois": [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre"
+    ],
+    "verbes_affirmation": [
+      "rédui",
+      "augment",
+      "diminu",
+      "baiss",
+      "hauss",
+      "provoqu",
+      "guéri",
+      "élimin",
+      "détrui",
+      "doubl",
+      "tripl",
+      "refroidi",
+      "réchauff",
+      "prouv",
+      "démontr",
+      "multipli",
+      "protèg",
+      "protég",
+      "soign",
+      "permet",
+      "garanti",
+      "amélior",
+      "entraîn",
+      "tue",
+      "sauve"
+    ],
+    "sensationnel": [
+      "incroyable",
+      "urgent",
+      "choc",
+      "scandale",
+      "scandaleux",
+      "honteux",
+      "miracle",
+      "miraculeux",
+      "révolutionnaire",
+      "stupéfiant",
+      "hallucinant",
+      "jamais vu",
+      "explosif",
+      "terrifiant",
+      "effrayant",
+      "catastrophique",
+      "sidérant",
+      "exclusif",
+      "c'est prouvé",
+      "c'est donc prouvé",
+      "scientifiquement prouvé",
+      "preuve irréfutable",
+      "sans aucun doute",
+      "garanti à 100"
+    ],
+    "pression": [
+      "partagez",
+      "partage vite",
+      "faites tourner",
+      "avant censure",
+      "avant qu'il ne soit trop tard",
+      "ils ne veulent pas que",
+      "on vous cache",
+      "ouvrez les yeux",
+      "réveillez-vous",
+      "les médias ne vous diront pas",
+      "à diffuser",
+      "diffusez"
+    ]
   },
   "textes": {
     "source_vague": "La source reste vague : « {extrait} » ne nomme ni organisme, ni auteur, ni publication que l’on pourrait consulter.",
@@ -67,15 +284,32 @@
     "ton_mot": "Mot d’emphase : il cherche à frapper plutôt qu’à informer.",
     "ton_ponctuation": "Ponctuation qui dramatise.",
     "ton_majuscules": "Phrase écrite en capitales : elle crie au lieu d’informer.",
-    "ton_absence": "Phrase sans mot d’emphase ni ponctuation dramatique.",
     "ton_ia": "Formulation sensationnaliste relevée par le modèle et retrouvée dans le texte.",
     "pression_mot": "Pression pour partager ou réagir vite, sans laisser le temps de vérifier.",
-    "pression_absence": "Phrase sans appel à partager ni à réagir dans l’urgence.",
     "generalisation": "Généralisation : le mot « {mot} » étend l’affirmation sans la délimiter.",
-    "coherence_ia_absence": "Le modèle n’a relevé aucune contradiction interne dans le texte.",
     "coherence_non_evaluee": "Les règles locales ne savent pas repérer les contradictions : cet axe reste à l’a priori (inconnu).",
     "resume_regles": "Analyse par règles locales : {n} affirmation{s} repérée{s} automatiquement, citée{s} telle{s} quelle{s}.",
     "a_verifier_element": "Les affirmations repérées",
-    "a_verifier_raison": "Les règles locales repèrent des indices de forme ; elles ne consultent aucune source extérieure."
+    "a_verifier_raison": "Les règles locales repèrent des indices de forme ; elles ne consultent aucune source extérieure.",
+    "axe_sans_indice": "Aucun indice dans le texte : cet axe reste à l’a priori (50 %). L’absence d’un défaut n’est pas une preuve."
+  },
+  "poids_explication": "Les poids sont relatifs : le score est la moyenne des axes présents, pondérée par poids / somme des poids présents. Les six axes de forme et de documentation du texte totalisent 1 ; les deux axes de vérification (référence 0,2, contenu 0,6) ne sont présents que si une source a réellement établi quelque chose. Avec les huit axes, le contenu confronté à l’article pèse 0,6/1,8 = 33 % du score, la référence 11 %, la source identifiable 14 %. Ces poids n’ont pas été ajustés pour obtenir un résultat : ils traduisent l’ordre d’importance de la méthode (ce que l’article établit > qui l’affirme > comment et où > la forme du texte).",
+  "etats": {
+    "complete": {
+      "libelle": "Analyse IA complète",
+      "explication": "L’IA a extrait les affirmations, les sources citées ont été consultées et le sens de chaque affirmation a été confronté à leur texte. Cela ne veut pas dire que tout a pu être vérifié : voir « Ce qui reste incertain »."
+    },
+    "partielle": {
+      "libelle": "Analyse IA, vérification externe partielle",
+      "explication": "L’IA a bien analysé le texte, mais une partie de la vérification n’a pas pu être menée (registre ou article inaccessible, vérificateur indisponible). Les points concernés restent non vérifiés, jamais tenus pour faux."
+    },
+    "secours": {
+      "libelle": "Analyse en mode de secours",
+      "explication": "L’IA n’a pas été utilisée : des règles locales ont repéré les phrases, les chiffres et les références. Elles ne comprennent pas le sens des phrases ; ce n’est pas une vérification scientifique complète."
+    },
+    "echouee": {
+      "libelle": "Analyse incomplète",
+      "explication": "L’analyse n’a pas pu être menée à son terme. Réessayez dans un instant."
+    }
   }
 }

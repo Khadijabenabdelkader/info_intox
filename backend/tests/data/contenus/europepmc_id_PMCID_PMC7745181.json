@@ -1,0 +1,57 @@
+{
+ "version": "6.9",
+ "hitCount": 1,
+ "request": {
+  "queryString": "PMCID:PMC7745181",
+  "internalQuery": "PMCID:PMC7745181",
+  "resultType": "LITE",
+  "cursorMark": "*",
+  "pageSize": 25,
+  "sort": "",
+  "synonym": false
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "33301246",
+    "source": "MED",
+    "pmid": "33301246",
+    "pmcid": "PMC7745181",
+    "fullTextIdList": {
+     "fullTextId": [
+      "PMC7745181"
+     ]
+    },
+    "doi": "10.1056/nejmoa2034577",
+    "title": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine.",
+    "authorString": "Polack FP, Thomas SJ, Kitchin N, Absalon J, Gurtman A, Lockhart S, Perez JL, Pérez Marc G, Moreira ED, Zerbini C, Bailey R, Swanson KA, Roychoudhury S, Koury K, Li P, Kalina WV, Cooper D, Frenck RW, Hammitt LL, Türeci Ö, Nell H, Schaefer A, Ünal S, Tresnan DB, Mather S, Dormitzer PR, Şahin U, Jansen KU, Gruber WC, C4591001 Clinical Trial Group.",
+    "journalTitle": "N Engl J Med",
+    "issue": "27",
+    "journalVolume": "383",
+    "pubYear": "2020",
+    "journalIssn": "0028-4793; 1533-4406; ",
+    "pageInfo": "2603-2615",
+    "pubType": "clinical trial, phase iii; clinical trial, phase ii; research support, non-u.s. gov't; research-article; multicenter study; randomized controlled trial; journal article",
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "inPMC": "Y",
+    "citedByCount": 12486,
+    "hasReferences": "Y",
+    "hasTextMinedTerms": "Y",
+    "hasDbCrossReferences": "N",
+    "hasPDF": "Y",
+    "hasBook": "N",
+    "hasSuppl": "Y",
+    "hasLabsLinks": "Y",
+    "hasTMAccessionNumbers": "Y",
+    "tmAccessionTypeList": {
+     "accessionType": [
+      "nct"
+     ]
+    },
+    "firstPublicationDate": "2020-12-10",
+    "firstIndexDate": "2020-12-11"
+   }
+  ]
+ }
+}
