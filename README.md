@@ -8,10 +8,10 @@
  
 | | Lien |
 |---|---|
-| **Site déployé (prototype à tester)** | **[À COMPLÉTER : https://votre-site.vercel.app]([https://votre-site.vercel.app](https://info-intox.vercel.app/))** |
-| **Présentation** (fonctionnalités, méthode, limites) | **[À COMPLÉTER : lien vers la présentation]([https://lien-de-la-presentation](https://www.canva.com/design/DAHcsat7oOU/RwCovs8Y_F8-98lrXtZjzA/edit))** |
-| **Démonstration** (vidéo des trois exemples) | **[À COMPLÉTER : lien vers la vidéo](https://lien-de-la-demo)** |
-| API (documentation interactive) | [À COMPLÉTER : https://votre-api.onrender.com/docs]([https://votre-api.onrender.com/docs](https://info-intox.onrender.com/)) |
+| **Site déployé (prototype à tester)** | **[https://votre-site.vercel.app]([https://votre-site.vercel.app](https://info-intox.vercel.app/))** |
+| **Présentation** (fonctionnalités, méthode, limites) | **[lien vers la présentation]([https://lien-de-la-presentation](https://www.canva.com/design/DAHcsat7oOU/RwCovs8Y_F8-98lrXtZjzA/edit))** |
+| **Démonstration** (vidéo des trois exemples) | **[ lien vers la vidéo]([https://lien-de-la-demo](https://drive.google.com/file/d/1coVVwwRIISUNSm_fQ035yunl8lsw81Xc/view?usp=sharing))** |
+| API (documentation interactive) | [https://votre-api.onrender.com/docs]([https://votre-api.onrender.com/docs](https://info-intox.onrender.com/)) |
  
  
 ---
